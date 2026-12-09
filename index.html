@@ -2912,10 +2912,17 @@ async function upload(files,deck,title){
 
 W.music=(body,P)=>{
   const MP='https://pina-web.github.io/musicplayer/';
-  body.innerHTML='<div class="mbar"><span class="ic">♪</span><span class="tt">뮤직플레이어</span><button class="sm" data-m="prev" title="이전 곡">⏮</button><button class="sm pp" data-m="play" title="재생/멈춤">▶</button><button class="sm" data-m="next" title="다음 곡">⏭</button><button class="sm ghost" data-m="big" title="크게 보기">크게</button></div><iframe title="요피의 전시음악플레이리스트" src="'+MP+'" scrolling="no" allow="autoplay; screen-wake-lock" style="border:0;display:block;background:transparent;overflow:hidden"></iframe>';
+  body.innerHTML='<div class="mbar"><span class="ic">♪</span><span class="tt">뮤직플레이어</span><button class="sm" data-m="prev" title="이전 곡">⏮</button><button class="sm pp" data-m="play" title="재생/멈춤">▶</button><button class="sm" data-m="next" title="다음 곡">⏭</button><button class="sm ghost" data-m="big" title="크게 보기">크게</button></div><iframe title="요피의 전시음악플레이리스트" scrolling="no" allow="autoplay; screen-wake-lock" style="border:0;display:block;background:transparent;overflow:hidden"></iframe>';
   body.style.overflow='hidden';
   const f=$('iframe',body);
-  P.actions(`<button class="sm" data-a="rl" title="플레이어 다시 불러오기">새로고침</button><button class="sm" data-a="win" title="새 창으로 열기">새 창</button>`,a=>{if(a==='rl')f.src=MP;if(a==='win')window.open(MP,'_blank')});
+  /* 속도: TV 송출 창에서는 음악을 불러오지 않고, 본 화면에서도 첫 화면이 다 뜬 뒤에 불러와요 */
+  if(!TVMODE){const go=()=>{if(!f.src)f.src=MP};(window.requestIdleCallback?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200))}
+  /* 속도: 플레이어의 파형 애니메이션을 줄여요 (보일 때 초당 12번, 미니·숨김일 때 초당 2번) */
+  const tame=()=>{try{const w=f.contentWindow;if(!w||w.__tamed)return;w.__tamed=1;
+    w.requestAnimationFrame=cb=>w.setTimeout(()=>cb(w.performance.now()),(P.el.classList.contains('hid')||P.el.classList.contains('mini')||document.hidden)?500:83);
+    w.cancelAnimationFrame=id=>w.clearTimeout(id)}catch(e){}};
+  f.addEventListener('load',tame);
+  P.actions(`<button class="sm" data-a="rl" title="플레이어 다시 불러오기">새로고침</button><button class="sm" data-a="win" title="새 창으로 열기">새 창</button>`,a=>{if(a==='rl'){f.src='about:blank';setTimeout(()=>f.src=MP,50)}if(a==='win')window.open(MP,'_blank')});
   const fit=()=>{const w=body.clientWidth,h=body.clientHeight;if(!w||!h)return;const sc=Math.min(1,h/600,w/420);Object.assign(f.style,{width:(w/sc)+'px',height:(h/sc)+'px',transform:`scale(${sc})`,transformOrigin:'0 0'});try{const d=f.contentDocument;if(d&&d.documentElement){d.documentElement.style.overflow='hidden';d.body.style.overflow='hidden'}}catch(e){}};
   f.addEventListener('load',fit);
   new ResizeObserver(fit).observe(body);
