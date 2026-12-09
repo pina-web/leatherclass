@@ -107,6 +107,7 @@ body.tvonly #top,body.tvonly #popbg{display:none!important}
 body.tvonly .bezel{border-radius:0;padding:0;background:#000;box-shadow:none}
 body.tvonly .screen{border-radius:0;box-shadow:none}
 body.tvonly .chin{display:none}
+body.tvonly video{pointer-events:none}
 .tvhint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000;background:rgba(255,255,255,.92);color:#2b2420;padding:10px 18px;border-radius:999px;font-size:15px;cursor:pointer}
 
 .idle{color:#f3ece3;text-align:center;padding:4%;width:100%}
@@ -3095,14 +3096,57 @@ $('#tvOut').onclick=openTvWindow;
 $('#resetL').onclick=()=>{$('#menu').classList.add('hidden');confirmDlg('기본 배치(TV 크게 · 오른쪽에 채팅과 플레이어)로 되돌릴까요?',()=>{layout=JSON.parse(JSON.stringify(DEFAULT));popup=null;saveLayout();arrange()},'되돌리기')};
 $('#fsB').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)Promise.resolve(f.call(d)).catch(()=>{})}};
 $('#ttl').onclick=()=>{if(!st)return;const c=openDlg(`<h3>수업 제목</h3><input id="tt" style="width:100%" maxlength="60" value="${esc(st.title)}"><p class="fine">TV 대기 화면에 크게 보여요.</p><div class="acts"><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);c.querySelector('[data-x]').onclick=closeDlg;c.querySelector('[data-ok]').onclick=()=>{api('title',{title:c.querySelector('#tt').value});closeDlg()}};
+/* ---- 프레젠테이션 리모컨(클리커) 지원 ----
+   다음: PageDown → ↓ Space(자료) Enter N   이전: PageUp ← ↑ Backspace P
+   B / . : 검은 화면(대기 화면) 켜기·끄기   F5·Shift+F5 : 영상 재생/멈춤 (영상이 아니면 TV 전체 화면) */
+const RC=('BroadcastChannel' in window)?new BroadcastChannel('leatherclass-remote'):null;
+const NEXT=['PageDown','ArrowRight','ArrowDown','Enter','n','N'],PREV=['PageUp','ArrowLeft','ArrowUp','Backspace','p','P'];
+let blackSaved=null;
+function curVideoPaused(tv){if(role==='display'){const v=tv&&tv.video();return v?v.paused:true}return show().cmd!=='play'&&show().cmd!=='restart'}
+function gotoMedia(d){
+  const list=st.media||[];if(!list.length)return false;
+  const s=show();let i=s.kind==='media'?list.findIndex(m=>m.id===s.id):-1;
+  let j=i<0?(d>0?0:list.length-1):i+d;if(j<0||j>=list.length){toast(d>0?'마지막 자료예요':'첫 자료예요');return false}
+  const m=list[j];let page=1;
+  if(d<0&&m.kind==='deck')page=m.files.length;
+  setShow(m.kind==='video'?{kind:'media',id:m.id,page:1,cmd:'play'}:{kind:'media',id:m.id,page});return true;
+}
+function remoteKey(k,shift){
+  if(!st)return;const tv=[...panels.values()].find(p=>p.type==='tv');const s=show();
+  if(k==='b'||k==='B'||k==='.'||k==='w'||k==='W'){
+    if(s.kind==='idle'&&blackSaved){setShow({...blackSaved,cmd:undefined});blackSaved=null}
+    else if(s.kind!=='idle'){blackSaved=s;setShow({kind:'idle'})}
+    return;
+  }
+  if(k==='F5'||k===' '&&s.kind==='media'&&mediaById(s.id)?.kind==='video'){
+    const m=s.kind==='media'&&mediaById(s.id);
+    if(m&&m.kind==='video'){setShow({...s,cmd:curVideoPaused(tv)?'play':'pause'})}
+    else if(!TVMODE&&tv)tvFull($('.bezel',tv.el));
+    return;
+  }
+  const d=NEXT.includes(k)||k===' '?1:PREV.includes(k)?-1:0;if(!d)return;
+  if(s.kind==='idle'&&blackSaved){setShow({...blackSaved,cmd:undefined});blackSaved=null;return}
+  const m=s.kind==='media'&&mediaById(s.id);
+  if(m&&(m.kind==='pdf'||m.kind==='deck')){
+    const n=m.kind==='deck'?m.files.length:(pageCount[m.files[0]]||1),p=s.page||1;
+    if((d>0&&p<n)||(d<0&&p>1)){setShow({kind:'media',id:m.id,page:p+d});return}
+  }
+  gotoMedia(d);
+}
+if(RC&&!TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='key')remoteKey(x.k,x.shift)};
+const RKEYS=new Set([...NEXT,...PREV,' ','b','B','.','w','W','F5']);
 document.addEventListener('keydown',e=>{
+  if(TVMODE){
+    if(RKEYS.has(e.key)){e.preventDefault();if(e.key==='F5'&&!document.fullscreenElement){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)Promise.resolve(f.call(d)).catch(()=>{})}if(RC)RC.postMessage({t:'key',k:e.key,shift:e.shiftKey})}
+    else if(e.key==='f'||e.key==='F'){const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else{const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)f.call(d)}}
+    return;
+  }
   if(e.key==='Escape'){if(!$('#dlg').classList.contains('hidden'))closeDlg();else if(popup){popup=null;arrange()}else document.body.classList.remove('maxi');return}
   if(e.target.closest('input,textarea,select')||!$('#dlg').classList.contains('hidden'))return;
+  if(e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;
   const tv=[...panels.values()].find(p=>p.type==='tv');if(!tv)return;
-  if(['ArrowRight','PageDown','ArrowDown'].includes(e.key)){e.preventDefault();tv.page(1)}
-  else if(['ArrowLeft','PageUp','ArrowUp'].includes(e.key)){e.preventDefault();tv.page(-1)}
-  else if(e.key===' '){const v=tv.video();if(v){e.preventDefault();setShow({...show(),cmd:v.paused?'play':'pause'})}}
-  else if(e.key==='f'||e.key==='F'){tvFull($('.bezel',tv.el))}
+  if(e.key==='f'||e.key==='F'){tvFull($('.bezel',tv.el));return}
+  if(RKEYS.has(e.key)){e.preventDefault();remoteKey(e.key,e.shiftKey)}
 });
 boot();
 }
