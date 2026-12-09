@@ -123,6 +123,13 @@ body.free .panel.fr.music.mini .mbar{display:flex!important}
 #freeGuide{position:absolute;pointer-events:none;border:1px dashed var(--accent);border-radius:12px;display:none;z-index:999}
 
 /* 시계 */
+.mmini{display:none;margin-left:6px}
+body.mmon .mmini{display:block}
+.mmini .mbar{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 6px 0 10px;gap:5px;max-width:340px;min-width:240px}
+.mmini .mbar .tt{font-size:13px}
+.mmini .mbar button{min-height:30px;padding:2px 8px}
+.mmini .mbar button.pp{width:38px}
+body.tvonly .mmini{display:none!important}
 .tmini{display:none;margin-left:6px;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;white-space:nowrap}
 body.tmon .tmini{display:flex}
 .tmini .tv1{font:700 20px/1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums}
@@ -140,6 +147,7 @@ body.tvonly .tmini{display:none!important}
 .panel:not(.side) [data-w=pair],.panel:not(.side) [data-w=mini]{display:none}
 .panel.side.first [data-w=pair]{display:none}
 .panel:not(.music) [data-w=mini]{display:none}
+.panel.pop.music [data-w=mini]{display:inline-flex!important}
 .panel.music:not(.side) .mbar{display:none}
 .panel.music.mini .ph{display:none}
 .panel.music.mini .pb{padding:0}
@@ -392,6 +400,7 @@ body:not(.locked) #gate{display:none}
     </div>
   </div>
   <button id="fsB" title="전체 화면">전체 화면</button>
+  <div class="mmini" id="mmini" title="뮤직플레이어 (미니)"></div>
   <div class="tmini" id="tmini" title="타이머 (미니)"><span class="ic">⏱</span><span class="tv1" id="tmT">--:--</span><span class="tv2" id="tmS"></span><button id="tmGo" title="수업 시작/멈춤">▶</button><button class="ghost" id="tmBig" title="타이머 크게 보기">크게</button></div>
   <div class="clock" id="clock" title="현재 시각"><small id="clkD"></small><span id="clkT">--:--</span></div>
 </header>
@@ -2929,7 +2938,7 @@ W.music=(body,P)=>{
   if(!TVMODE){const go=()=>{if(!f.src)f.src=MP};(window.requestIdleCallback?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200))}
   /* 속도: 플레이어의 파형 애니메이션을 줄여요 (보일 때 초당 12번, 미니·숨김일 때 초당 2번) */
   const tame=()=>{try{const w=f.contentWindow;if(!w||w.__tamed)return;w.__tamed=1;
-    w.requestAnimationFrame=cb=>w.setTimeout(()=>cb(w.performance.now()),(P.el.classList.contains('hid')||P.el.classList.contains('mini')||document.hidden)?500:83);
+    w.requestAnimationFrame=cb=>w.setTimeout(()=>cb(w.performance.now()),(P.el.classList.contains('hid')||P.el.classList.contains('mini')||layout.musicMini||document.hidden)?500:83);
     w.cancelAnimationFrame=id=>w.clearTimeout(id)}catch(e){}};
   f.addEventListener('load',tame);
   P.actions(`<button class="sm" data-a="rl" title="플레이어 다시 불러오기">새로고침</button><button class="sm" data-a="win" title="새 창으로 열기">새 창</button>`,a=>{if(a==='rl'){f.src='about:blank';setTimeout(()=>f.src=MP,50)}if(a==='win')window.open(MP,'_blank')});
@@ -2939,10 +2948,10 @@ W.music=(body,P)=>{
   const mb=$('.mbar',body),tt=$('.tt',mb),pp=$('.pp',mb);
   const doc=()=>{try{return f.contentDocument}catch(e){return null}};
   mb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
-    if(m==='big'){const x=layout.side.find(x=>x.type==='music');if(x){x.mini=false;saveLayout();arrange()}return}
+    if(m==='big'){musicMini(false);return}
     const d=doc(),el=d&&d.getElementById(m);if(el){el.click();setTimeout(paint,150)}else{toast('이 화면에서는 미니 바로 조작할 수 없어요. 크게 보기로 눌러 주세요')}});
   function paint(){const d=doc();if(!d||!d.getElementById('title'))return;const t=d.getElementById('title').textContent.trim(),sb=(d.getElementById('sub')||{}).textContent||'';tt.innerHTML=`${esc(t||'뮤직플레이어')}<small>${esc(sb.trim())}</small>`;const pl=(d.getElementById('play')||{}).innerHTML||'';pp.textContent=pl.includes('M8 4h3.2')?'❚❚':'▶'}
-  setInterval(()=>{if(P.el.classList.contains('mini'))paint()},1000);
+  setInterval(()=>{if(P.el.classList.contains('mini')||layout.musicMini)paint()},1000);
   return {update(){}};
 };
 
@@ -3146,6 +3155,27 @@ W.timer=(body,P)=>{
   return {update:paint};
 };
 
+
+function musicMini(on){
+  if(on){
+    const sd=(layout.side||[]).find(x=>x.type==='music'),fr=layout.free&&layout.free.music;
+    layout.musicPrev={side:sd?{...sd,mini:false}:null,free:fr?{...fr,mini:false}:null};
+    layout.side=(layout.side||[]).filter(x=>x.type!=='music');if(layout.free)delete layout.free.music;
+    if(popup==='music')popup=null;layout.musicMini=true;
+  }else{
+    layout.musicMini=false;const pv=layout.musicPrev||{};
+    if(isFree()&&pv.free)layout.free.music=pv.free;
+    else if(!isFree()&&pv.side&&!layout.side.some(x=>x.type==='music'))layout.side.push(pv.side);
+    else popup='music';
+  }
+  saveLayout();arrange();
+}
+function placeMbar(){
+  const mp=panels.get('music');if(!mp)return;const mb=mp.el.querySelector('.mbar')||$('#mmini .mbar');if(!mb)return;
+  const on=!!layout.musicMini&&!TVMODE;document.body.classList.toggle('mmon',on);
+  if(on&&mb.parentNode!==$('#mmini'))$('#mmini').appendChild(mb);
+  if(!on&&mb.parentNode===$('#mmini'))mp.el.querySelector('.pb').prepend(mb);
+}
 function timerMini(on){
   if(on){
     const sd=(layout.side||[]).find(x=>x.type==='timer'),fr=layout.free&&layout.free.timer;
@@ -3183,7 +3213,7 @@ function makePanel(type){
     if(w==='pin'){if(!layout.side.some(x=>x.type===type))layout.side.push({type,h:1});popup=null;saveLayout();arrange()}
     if(w==='min'){if(isFree()){if(type!=='tv')delete layout.free[type]}else layout.side=layout.side.filter(x=>x.type!==type);saveLayout();arrange()}
     if(w==='pair'){const x=layout.side.find(x=>x.type===type);if(x){x.pair=!x.pair;saveLayout();arrange()}}
-    if(w==='mini'){const x=isFree()?layout.free[type]:layout.side.find(x=>x.type===type);if(x){x.mini=!x.mini;saveLayout();arrange()}}
+    if(w==='mini'&&type==='music'){musicMini(true)}
   });
   const fg=el.querySelector('.fg'),fz=el.querySelector('.frz');
   fg.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b)return;freeMove(e,type)});
@@ -3263,7 +3293,7 @@ const MINIH=58;
 function rowFixed(r){return r.length===1&&r[0].mini&&r[0].type==='music'}
 function arrange(){
   const inner=$('#inner'),Wd=inner.clientWidth,Ht=inner.clientHeight;if(!Wd||!panels.has('tv'))return;
-  document.body.classList.toggle('free',isFree());document.body.classList.toggle('tmon',!!layout.timerMini&&!TVMODE);
+  document.body.classList.toggle('free',isFree());document.body.classList.toggle('tmon',!!layout.timerMini&&!TVMODE);placeMbar();
   if(isFree())return arrangeFree(inner,Wd,Ht);
   $$('.split',inner).forEach(x=>x.remove());
   const side=sideList(),tvW=side.length?Math.round(Wd*clamp(layout.split,35,85)/100):Wd;
