@@ -103,6 +103,25 @@ body.dragging{user-select:none;cursor:grabbing}
 .bezel:fullscreen .screen{border-radius:0}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
+/* 자유 배치 */
+.fg,.frz{display:none}
+body.free .panel.fr .fg{display:flex;position:absolute;left:50%;top:3px;transform:translateX(-50%);z-index:30;align-items:center;gap:2px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:99px;padding:2px 3px 2px 10px;box-shadow:0 4px 12px -6px rgba(43,36,32,.35);font-size:12px;color:var(--muted);cursor:grab;user-select:none;touch-action:none;opacity:.35;transition:opacity .15s}
+body.free .panel.fr:hover .fg,body.free .panel.fr.moving .fg{opacity:1}
+body.free .panel.fr:not(.tv) .fg{left:8px;top:auto;bottom:5px;transform:none}
+body.free .panel.fr:not(.locked) .ph{cursor:grab}
+body.free .panel.fr.music.mini .fg{display:none}
+body.free .panel.fr .fg button{min-height:24px;padding:1px 8px;font-size:12px;border-radius:99px}
+body.free .panel.fr.locked .fg{cursor:default;opacity:.25}
+body.free .panel.fr .frz{display:block;position:absolute;right:2px;bottom:2px;width:22px;height:22px;z-index:30;cursor:nwse-resize;touch-action:none;border-radius:0 0 14px 0;background:linear-gradient(135deg,transparent 50%,var(--accent-2) 50%,var(--accent-2) 58%,transparent 58%,transparent 70%,var(--accent-2) 70%,var(--accent-2) 78%,transparent 78%);opacity:.7}
+body.free .panel.fr.locked .frz{display:none}
+body.free .panel.fr{padding:0!important}
+body.free .panel.fr.moving .pbox,body.free .panel.fr.moving .bezel{outline:2px dashed var(--accent);outline-offset:2px}
+body.free.dragging .panel.fr{transition:none}
+body.free .panel.fr [data-w=pin],body.free .panel.fr [data-w=pair]{display:none!important}
+body.free .panel.fr.music [data-w=mini]{display:inline-flex!important}
+body.free .panel.fr.music.mini .mbar{display:flex!important}
+#freeGuide{position:absolute;pointer-events:none;border:1px dashed var(--accent);border-radius:12px;display:none;z-index:999}
+
 /* 시계 */
 .clock{margin-left:6px;font:700 22px/1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap;display:flex;align-items:baseline;gap:8px}
 .clock small{font:600 12px/1 system-ui,sans-serif;letter-spacing:0;color:var(--muted)}
@@ -357,6 +376,8 @@ body:not(.locked) #gate{display:none}
       <div class="mh">이 기기의 역할</div>
       <div class="seg" id="roleSeg"><button data-r="display">송출 화면</button><button data-r="remote">리모컨</button></div>
       <button id="ipadB">아이패드·폰 연결 QR</button>
+      <button id="freeB">자유 배치로 바꾸기 (원하는 곳에 두기)</button>
+      <button id="lockAll">모든 패널 지금 자리에 고정</button>
       <button id="tvOut">HDMI·TV 송출 창 열기</button>
       <button id="resetL">기본 배치로 되돌리기</button>
     </div>
@@ -3118,16 +3139,26 @@ function timerSetup(){
 /* ---------- 패널 배치: TV + 옆에 고정한 패널(경계선으로 크기 나눔) + 아래 바(누르면 팝업) ---------- */
 function makePanel(type){
   const el=document.createElement('div');el.className='panel hid '+type;el.dataset.id=type;
-  el.innerHTML=`<div class="pbox"><div class="ph"><span class="pt">${esc(TYPES[type][0])}</span><span class="pa"></span><span class="pw"><button class="ghost" data-w="mini" title="재생 버튼만 긴 바로">미니</button><button class="ghost" data-w="pair" title="위 패널과 가로로 나란히 / 다시 위아래로">나란히</button><button class="ghost" data-w="min" title="아래 바로 접기">접기</button><button data-w="pin" title="TV 옆에 고정">옆에 고정</button><button class="ghost" data-w="close" title="닫기">닫기</button></span></div><div class="pb"></div></div>`;
+  el.innerHTML=`<div class="pbox"><div class="ph"><span class="pt">${esc(TYPES[type][0])}</span><span class="pa"></span><span class="pw"><button class="ghost" data-w="mini" title="재생 버튼만 긴 바로">미니</button><button class="ghost" data-w="pair" title="위 패널과 가로로 나란히 / 다시 위아래로">나란히</button><button class="ghost" data-w="min" title="아래 바로 접기">접기</button><button data-w="pin" title="TV 옆에 고정">옆에 고정</button><button class="ghost" data-w="close" title="닫기">닫기</button></span></div><div class="pb"></div></div><div class="fg" title="끌어서 옮기기"><span>⠿ ${esc(TYPES[type][0])}</span><button class="ghost" data-f="lock" title="이 자리에 고정 / 풀기">고정</button><button class="ghost" data-f="hide" title="패널 숨기기">숨김</button></div><div class="frz" title="끌어서 크기 조절"></div>`;
   const P={el,id:type,type,actions(html,fn){const pa=el.querySelector('.pa');pa.innerHTML=html;pa.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a)fn(b.dataset.a,b)})}};
   P.w=W[type]($('.pb',el),P);
   el.querySelector('.pw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;
     if(w==='close'){popup=null;arrange()}
     if(w==='pin'){if(!layout.side.some(x=>x.type===type))layout.side.push({type,h:1});popup=null;saveLayout();arrange()}
-    if(w==='min'){layout.side=layout.side.filter(x=>x.type!==type);saveLayout();arrange()}
+    if(w==='min'){if(isFree()){if(type!=='tv')delete layout.free[type]}else layout.side=layout.side.filter(x=>x.type!==type);saveLayout();arrange()}
     if(w==='pair'){const x=layout.side.find(x=>x.type===type);if(x){x.pair=!x.pair;saveLayout();arrange()}}
-    if(w==='mini'){const x=layout.side.find(x=>x.type===type);if(x){x.mini=!x.mini;saveLayout();arrange()}}
+    if(w==='mini'){const x=isFree()?layout.free[type]:layout.side.find(x=>x.type===type);if(x){x.mini=!x.mini;saveLayout();arrange()}}
   });
+  const fg=el.querySelector('.fg'),fz=el.querySelector('.frz');
+  fg.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b)return;freeMove(e,type)});
+  fg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=layout.free&&layout.free[type];if(!f)return;
+    if(b.dataset.f==='lock'){f.lock=!f.lock;toast(f.lock?'이 패널을 고정했어요':'고정을 풀었어요')}
+    if(b.dataset.f==='hide'){if(type==='tv'){toast('TV 화면은 숨길 수 없어요');return}delete layout.free[type]}
+    saveLayout();arrange()});
+  fz.addEventListener('pointerdown',e=>freeResize(e,type));
+  el.querySelector('.ph').addEventListener('pointerdown',e=>{if(!isFree()||e.target.closest('button,input,select'))return;freeMove(e,type)});
+  el.querySelector('.mbar')&&el.querySelector('.mbar').addEventListener('pointerdown',e=>{if(!isFree()||e.target.closest('button'))return;freeMove(e,type)});
+  el.addEventListener('pointerdown',()=>{if(isFree())freeFront(type)},true);
   $('#inner').appendChild(el);
   return P;
 }
@@ -3137,6 +3168,7 @@ function buildPanels(){
   $('#dock').innerHTML='<span class="lbl">패널</span>'+DOCK.map(t=>`<button class="dk" data-t="${t}">${esc(TYPES[t][0])}<span class="bd hidden"></span></button>`).join('');
 }
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('.dk');if(!b)return;const t=b.dataset.t;
+  if(isFree()){if(layout.free[t]){freeFront(t);flash(t);return}const r=$('#inner').getBoundingClientRect(),[pw,ph]=POPSIZE[t]||[480,480];const w=Math.min(48,pw/r.width*100),h=Math.min(80,ph/r.height*100);layout.free[t]={x:(100-w)/2,y:(100-h)/2,w,h,z:freeTopZ()+1};saveLayout();arrange();flash(t);return}
   if(sideList().some(x=>x.type===t)){flash(t);return}
   popup=popup===t?null:t;arrange();
 });
@@ -3144,11 +3176,59 @@ $('#popbg').addEventListener('pointerdown',()=>{popup=null;arrange()});
 function narrow(){return $('#inner').clientWidth<700}
 function sideList(){return narrow()?[]:layout.side.filter(x=>DOCK.includes(x.type))}
 function put(el,x,y,w,h){Object.assign(el.style,{left:x+'px',top:y+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px'})}
+
+/* ---------- 자유 배치: 패널을 원하는 곳에 두고 크기 조절 · 고정 ---------- */
+function isFree(){return layout.mode==='free'&&layout.free&&!narrow()}
+function freeTopZ(){return Math.max(1,...Object.values(layout.free||{}).map(f=>f.z||1))}
+function freeFront(t){const f=layout.free&&layout.free[t];if(!f)return;const z=freeTopZ();if((f.z||1)<z){f.z=z+1;const p=panels.get(t);if(p)p.el.style.zIndex=f.z;LS.set('lc.layout',layout)}}
+const FMINI=58;
+function arrangeFree(inner,Wd,Ht){
+  $$('.split',inner).forEach(x=>x.remove());
+  if(!layout.free.tv)layout.free.tv={x:0,y:0,w:62,h:100,z:1};
+  for(const [t,p] of panels){const f=layout.free[t];
+    if(f){const mini=f.mini&&t==='music';
+      p.el.className='panel fr '+t+(f.lock?' locked':'')+(mini?' mini':'');
+      const x=Wd*f.x/100,y=Ht*f.y/100,w=Wd*f.w/100,h=mini?FMINI:Ht*f.h/100;put(p.el,x,y,w,h);p.el.style.zIndex=f.z||1;
+      const lb=p.el.querySelector('[data-f=lock]');if(lb)lb.textContent=f.lock?'고정됨':'고정';
+    }else if(t===popup){const [pw,ph]=POPSIZE[t]||[600,560];const w=Math.min(pw,Wd-16),h=Math.min(ph,Ht-16);p.el.className='panel pop '+t;p.el.style.zIndex='';put(p.el,Math.round((Wd-w)/2),Math.round((Ht-h)/2),w,h)}
+    else{p.el.className='panel hid '+t;p.el.style.zIndex=''}}
+  $('#popbg').classList.toggle('on',!!popup);
+  $$('#dock .dk').forEach(b=>{b.classList.toggle('pinned',!!layout.free[b.dataset.t]);b.classList.toggle('open',b.dataset.t===popup)});
+  $('#canvas').style.setProperty('--toph',$('#top').offsetHeight+'px');
+}
+function freeGeom(){const r=$('#inner').getBoundingClientRect();return {r,W:r.width,H:r.height}}
+const SNAP=8;
+function snapPx(v,edges){for(const e of edges)if(Math.abs(v-e)<=SNAP)return e;return Math.round(v/SNAP)*SNAP}
+function freeEdges(t,W,H){const xs=[0,W],ys=[0,H];for(const [k,f] of Object.entries(layout.free)){if(k===t)continue;const x=W*f.x/100,y=H*f.y/100,w=W*f.w/100,h=(f.mini&&k==='music')?FMINI:H*f.h/100;xs.push(x,x+w,x-8,x+w+8);ys.push(y,y+h,y-8,y+h+8)}return {xs,ys}}
+function freeMove(e,t){const f=layout.free[t];if(!f||f.lock)return;freeFront(t);const {r,W,H}=freeGeom(),p=panels.get(t);
+  const sx=e.clientX,sy=e.clientY,ox=W*f.x/100,oy=H*f.y/100,w=W*f.w/100,h=(f.mini&&t==='music')?FMINI:H*f.h/100,E=freeEdges(t,W,H);
+  p.el.classList.add('moving');
+  drag(e,ev=>{let x=ox+ev.clientX-sx,y=oy+ev.clientY-sy;
+    let x2=snapPx(x+w,E.xs)-w,x1=snapPx(x,E.xs);x=Math.abs(x1-x)<=Math.abs(x2-x)?x1:x2;
+    let y2=snapPx(y+h,E.ys)-h,y1=snapPx(y,E.ys);y=Math.abs(y1-y)<=Math.abs(y2-y)?y1:y2;
+    x=clamp(x,0,Math.max(0,W-w));y=clamp(y,0,Math.max(0,H-h));f.x=x/W*100;f.y=y/H*100;put(p.el,x,y,w,h)});
+  const end=()=>{p.el.classList.remove('moving');removeEventListener('pointerup',end)};addEventListener('pointerup',end)}
+function freeResize(e,t){const f=layout.free[t];if(!f||f.lock)return;e.stopPropagation();freeFront(t);const {W,H}=freeGeom(),p=panels.get(t);
+  const sx=e.clientX,sy=e.clientY,x=W*f.x/100,y=H*f.y/100,ow=W*f.w/100,oh=H*f.h/100,E=freeEdges(t,W,H),mini=f.mini&&t==='music';
+  const minW=t==='tv'?320:(mini?240:220),minH=t==='tv'?200:120;p.el.classList.add('moving');
+  drag(e,ev=>{let w=snapPx(x+ow+ev.clientX-sx,E.xs)-x,h=snapPx(y+oh+ev.clientY-sy,E.ys)-y;
+    w=clamp(w,minW,W-x);h=clamp(h,minH,H-y);f.w=w/W*100;if(!mini)f.h=h/H*100;put(p.el,x,y,w,mini?FMINI:h)});
+  const end=()=>{p.el.classList.remove('moving');removeEventListener('pointerup',end);arrange()};addEventListener('pointerup',end)}
+function toFree(){
+  const {W,H}=freeGeom();layout.free=layout.free||{};const nf={};let z=1;
+  for(const [t,p] of panels){if(p.el.classList.contains('hid')||p.el.classList.contains('pop'))continue;
+    const x=parseFloat(p.el.style.left)||0,y=parseFloat(p.el.style.top)||0,w=parseFloat(p.el.style.width)||200,h=parseFloat(p.el.style.height)||200;
+    const old=(layout.side||[]).find(s=>s.type===t);nf[t]={x:x/W*100,y:y/H*100,w:w/W*100,h:h/H*100,z:z++,mini:!!(old&&old.mini)}}
+  layout.free=nf;layout.mode='free';popup=null;saveLayout();arrange();
+}
+function freeMenuPaint(){const b=$('#freeB'),l=$('#lockAll');if(!b)return;b.textContent=layout.mode==='free'?'자동 정렬로 바꾸기':'자유 배치로 바꾸기 (원하는 곳에 두기)';l.style.display=layout.mode==='free'?'':'none';const all=layout.free&&Object.values(layout.free).every(f=>f.lock);l.textContent=all?'모든 패널 고정 풀기':'모든 패널 지금 자리에 고정'}
 function sideRows(side){const rows=[];for(const x of side){if(x.pair&&rows.length&&rows[rows.length-1].length<2&&!x.mini&&!rows[rows.length-1][0].mini)rows[rows.length-1].push(x);else rows.push([x])}return rows}
 const MINIH=58;
 function rowFixed(r){return r.length===1&&r[0].mini&&r[0].type==='music'}
 function arrange(){
   const inner=$('#inner'),Wd=inner.clientWidth,Ht=inner.clientHeight;if(!Wd||!panels.has('tv'))return;
+  document.body.classList.toggle('free',isFree());
+  if(isFree())return arrangeFree(inner,Wd,Ht);
   $$('.split',inner).forEach(x=>x.remove());
   const side=sideList(),tvW=side.length?Math.round(Wd*clamp(layout.split,35,85)/100):Wd;
   const tv=panels.get('tv');tv.el.className='panel tv';put(tv.el,0,0,tvW,Ht);
@@ -3270,7 +3350,10 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.menuw'))$('#m
 if(0)$('#ipadB').onclick=()=>{$('#menu').classList.add('hidden');$('#pinchip').click()};
 $('#pinchip').onclick=()=>{const u=studentURL().replace(/\/s$/,'/?pin='+pin);const c=openDlg(`<h3>아이패드·폰으로 강사 화면 열기</h3><p class="fine">같은 와이파이에 연결한 뒤 카메라로 찍으면 PIN 없이 바로 열려요. 이 QR은 수강생에게 보여 주지 마세요.</p><div style="width:min(240px,70vw);margin:10px auto">${qrSvg(u)}</div><p class="fine" style="text-align:center;word-break:break-all">${esc(u.replace(/\?pin=.*/,''))} · PIN ${esc(pin)}</p><div class="acts"><button class="pri" data-x>닫기</button></div>`);c.querySelector('[data-x]').onclick=closeDlg};
 $('#tvOut').onclick=openTvWindow;
-$('#resetL').onclick=()=>{$('#menu').classList.add('hidden');confirmDlg('기본 배치(TV 크게 · 오른쪽에 채팅과 플레이어)로 되돌릴까요?',()=>{layout=JSON.parse(JSON.stringify(DEFAULT));popup=null;saveLayout();arrange()},'되돌리기')};
+$('#freeB').onclick=()=>{$('#menu').classList.add('hidden');if(layout.mode==='free'){layout.mode='auto';saveLayout();arrange();toast('자동 정렬로 돌아왔어요')}else{toFree();toast('자유 배치예요. 패널 위 ⠿를 끌어 옮기고, 오른쪽 아래 모서리로 크기를 바꿔요')}freeMenuPaint()};
+$('#lockAll').onclick=()=>{$('#menu').classList.add('hidden');if(!layout.free)return;const all=Object.values(layout.free).every(f=>f.lock);for(const f of Object.values(layout.free))f.lock=!all;saveLayout();arrange();toast(all?'고정을 모두 풀었어요':'모든 패널을 지금 자리에 고정했어요');freeMenuPaint()};
+$('#menuB').addEventListener('click',freeMenuPaint);
+$('#resetL').onclick=()=>{$('#menu').classList.add('hidden');confirmDlg('기본 배치(TV 크게 · 오른쪽에 채팅과 플레이어)로 되돌릴까요?',()=>{layout=JSON.parse(JSON.stringify(DEFAULT));layout.mode='auto';popup=null;saveLayout();arrange()},'되돌리기')};
 $('#fsB').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)Promise.resolve(f.call(d)).catch(()=>{})}};
 $('#ttl').onclick=()=>{if(!st)return;const c=openDlg(`<h3>수업 제목</h3><input id="tt" style="width:100%" maxlength="60" value="${esc(st.title)}"><p class="fine">TV 대기 화면에 크게 보여요.</p><div class="acts"><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);c.querySelector('[data-x]').onclick=closeDlg;c.querySelector('[data-ok]').onclick=()=>{api('title',{title:c.querySelector('#tt').value});closeDlg()}};
 /* ---- 프레젠테이션 리모컨(클리커) 지원 ----
