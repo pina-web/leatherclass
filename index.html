@@ -70,7 +70,12 @@ button.chip{min-height:0;cursor:pointer}
 .pbox{position:relative;height:100%;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .panel.flash .pbox{animation:flash 1.2s 2}
 @keyframes flash{50%{box-shadow:0 0 0 3px var(--accent-2)}}
-.ph{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--paper);flex:none}
+.ph{display:flex;flex-wrap:wrap;row-gap:4px;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--paper);flex:none}
+.ph .pa,.ph .pw{display:flex;gap:3px;flex-wrap:nowrap}
+.ph .pw button{font-size:12px;padding:3px 7px;min-height:28px}
+.ph .pa button{white-space:nowrap}
+.pb>.tm2 .lb span:last-child{text-align:right}
+.ph .pt{flex:1 1 auto;min-width:3em}
 .pt{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pa{margin-left:auto;display:flex;gap:4px;align-items:center}
 .pb{flex:1;overflow:auto;position:relative;container-type:size}
@@ -98,6 +103,61 @@ body.dragging{user-select:none;cursor:grabbing}
 .bezel:fullscreen .screen{border-radius:0}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
+/* 시계 */
+.clock{margin-left:6px;font:700 22px/1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap;display:flex;align-items:baseline;gap:8px}
+.clock small{font:600 12px/1 system-ui,sans-serif;letter-spacing:0;color:var(--muted)}
+.clock .col{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:.25}}
+/* 패널 나란히 / 미니 */
+.panel:not(.side) [data-w=pair],.panel:not(.side) [data-w=mini]{display:none}
+.panel.side.first [data-w=pair]{display:none}
+.panel:not(.music) [data-w=mini]{display:none}
+.panel.music:not(.side) .mbar{display:none}
+.panel.music.mini .ph{display:none}
+.panel.music.mini .pb{padding:0}
+.panel.music.mini iframe{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}
+.panel.music:not(.mini) .mbar{display:none}
+.mbar{height:100%;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--paper)}
+.mbar .ic{font-size:12px;color:var(--muted);flex:none}
+.mbar .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.mbar .tt small{color:var(--muted);margin-left:6px;font-size:12px}
+.mbar button{min-height:34px;padding:4px 10px}
+.mbar button.pp{width:44px;font-size:16px}
+.split.cv{cursor:col-resize}
+/* 강의 내용 - 자료 연결 */
+.steps li .att{display:inline-block;margin-top:3px;font-size:11px;color:var(--accent);background:#fff;border:1px solid var(--accent-2);border-radius:99px;padding:1px 8px}
+.steps li .mn{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;align-self:center}
+.stepE .r2{display:flex;gap:6px;margin-top:5px;align-items:center}
+.stepE .r2 select{flex:1;min-width:0}
+.stepE .r2 input{width:70px}
+.pick{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
+.pick label{display:flex;gap:8px;align-items:center;padding:6px;border-radius:8px;font-weight:400;margin:0}
+.pick label:hover{background:var(--paper)}
+/* 타이머 */
+.tm2{container-type:inline-size;height:100%;display:flex;flex-direction:column;gap:8px;padding:10px;overflow:auto}
+.tm2 .blk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.tm2 .lb{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.tm2 .big{font:700 min(56px,14cqw)/1.1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums}
+.tm2 .mid{font:700 min(36px,10cqw)/1.1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums}
+.tm2 .bar{height:6px;border-radius:99px;background:var(--beige);overflow:hidden;margin-top:6px}
+.tm2 .bar i{display:block;height:100%;background:var(--accent);width:0}
+.tm2 .over .big,.tm2 .over .mid{color:var(--hot)}
+.tm2 .over .bar i{background:var(--hot)}
+.tm2 .row{display:flex;gap:6px;flex-wrap:wrap}
+.tset{display:grid;grid-template-columns:1fr 90px;gap:6px 10px;align-items:center;max-height:46vh;overflow:auto}
+.tset input{width:90px}
+/* 자리 배치도 - 실제 테이블과 의자 */
+.tables{display:flex;flex-wrap:wrap;gap:10px;padding:0 10px 10px;align-items:flex-start}
+.tbl{padding:7px 7px 10px!important}
+.tbl .tl{text-align:center}
+.tview{position:relative;margin:0 auto}
+.tview .desk{position:absolute;background:linear-gradient(145deg,#d9bf9a,#c9a97e);border:1px solid #b18d62;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 8px -4px rgba(43,36,32,.45);display:flex;align-items:center;justify-content:center;color:#5a3f28;font-size:12px;font-weight:700}
+.tview .desk.rect{border-radius:10px}
+.tview .desk.round{border-radius:50%}
+.tview .st{position:absolute;transform:translate(-50%,-50%);width:auto}
+.tview .st .nm{position:absolute;top:100%;left:50%;transform:translateX(-50%);min-height:0;line-height:1.2}
+.trow2{display:grid;grid-template-columns:auto 70px 100px;gap:6px 8px;align-items:center;max-height:44vh;overflow:auto}
+
 body.tvonly header,body.tvonly #dock,body.tvonly .split,body.tvonly .panel:not(.tv){display:none!important}
 body.tvonly #canvas{position:fixed;inset:0;margin:0;padding:0}
 body.tvonly .panel.tv{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;z-index:999!important}
@@ -172,7 +232,7 @@ body.tvonly video{pointer-events:none}
 /* 좌석 */
 .sbar{display:flex;align-items:center;gap:6px;padding:8px 10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .sbar b{color:var(--ink)}
-.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:0 10px 10px}
+
 .tbl{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:7px}
 .tbl .tl{font-size:12px;color:var(--muted);margin-bottom:5px}
 .sts{display:flex;flex-wrap:wrap;gap:6px}
@@ -205,9 +265,9 @@ body.tvonly video{pointer-events:none}
 .nlist .tm{font-size:11px;color:var(--muted)}
 
 /* 타이머 */
-.timer{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px}
-.timer .big{font-size:clamp(28px,7vmin,76px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
-.timer.end .big{color:var(--hot)}
+
+
+
 .row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
 
 /* 대화상자 · 토스트 */
@@ -258,6 +318,7 @@ body.tvonly video{pointer-events:none}
     </div>
   </div>
   <button id="fsB" title="전체 화면">전체 화면</button>
+  <div class="clock" id="clock" title="현재 시각"><small id="clkD"></small><span id="clkT">--:--</span></div>
 </header>
 <main id="canvas"><div id="inner"><div id="popbg"></div></div><nav id="dock" aria-label="접어 둔 패널"></nav></main>
 <div id="dlg" class="dlg hidden"><div class="card" id="card"></div></div>
@@ -2613,7 +2674,7 @@ const TYPES={
 };
 const DEFAULT={v:2,split:70,side:[{type:'lesson',h:1},{type:'music',h:1.3}]};
 const DOCK=['media','lesson','music','seats','board','timer'];
-const POPSIZE={music:[440,640],timer:[380,340],qr:[420,500],media:[560,560],lesson:[620,600],chat:[640,640],seats:[720,600],board:[560,560]};
+const POPSIZE={music:[440,640],timer:[420,520],qr:[420,500],media:[560,560],lesson:[620,600],chat:[640,640],seats:[860,640],board:[560,560]};
 const okLayout=l=>l&&l.v===2&&Array.isArray(l.side);
 let layout=LS.get('lc.layout',null);if(!okLayout(layout))layout=JSON.parse(JSON.stringify(DEFAULT));
 let popup=null;
@@ -2645,11 +2706,12 @@ function api(act,b){
   b=b||{};const S=st,seat=no=>S.seats.find(x=>x.no===no);
   switch(act){
     case 'title':S.title=String(b.title||'').trim().slice(0,60)||'leather class';break;
-    case 'seats':S.tables=(b.tables||[]).map(n=>clamp(n|0,1,30)).slice(0,40);S.seats=buildSeats(S.tables);break;
+    case 'seats':S.tables=(b.tables||[]).map(n=>clamp(n|0,1,30)).slice(0,40);S.tshape=(b.shapes||[]).slice(0,S.tables.length);S.seats=buildSeats(S.tables);break;
     case 'seatSet':{const x=seat(b.no);if(x){x.client='local';x.name=String(b.name||'').trim().slice(0,12)}}break;
     case 'seatFree':{const x=seat(b.no);if(x){delete x.client;delete x.name}}break;
     case 'seatsClear':S.seats=buildSeats(S.tables);break;
     case 'steps':S.steps=(b.steps||[]).filter(x=>x.title||x.body);if(S.cur>=S.steps.length)S.cur=0;break;
+    case 'classMin':S.classMin=b.min|0;break;
     case 'cur':if(b.cur>=0&&b.cur<S.steps.length)S.cur=b.cur;break;
     case 'notice':{const t=String(b.text||'').trim();if(t)S.board.unshift({id:nid(),text:t.slice(0,1000),at:Date.now()})}break;
     case 'noticeDel':S.board=S.board.filter(n=>n.id!==b.id);break;
@@ -2808,13 +2870,20 @@ async function upload(files,deck,title){
 
 W.music=(body,P)=>{
   const MP='https://pina-web.github.io/musicplayer/';
-  body.innerHTML='<iframe title="요피의 전시음악플레이리스트" src="'+MP+'" scrolling="no" allow="autoplay; screen-wake-lock" style="border:0;display:block;background:transparent;overflow:hidden"></iframe>';
+  body.innerHTML='<div class="mbar"><span class="ic">♪</span><span class="tt">뮤직플레이어</span><button class="sm" data-m="prev" title="이전 곡">⏮</button><button class="sm pp" data-m="play" title="재생/멈춤">▶</button><button class="sm" data-m="next" title="다음 곡">⏭</button><button class="sm ghost" data-m="big" title="크게 보기">크게</button></div><iframe title="요피의 전시음악플레이리스트" src="'+MP+'" scrolling="no" allow="autoplay; screen-wake-lock" style="border:0;display:block;background:transparent;overflow:hidden"></iframe>';
   body.style.overflow='hidden';
   const f=$('iframe',body);
   P.actions(`<button class="sm" data-a="rl" title="플레이어 다시 불러오기">새로고침</button><button class="sm" data-a="win" title="새 창으로 열기">새 창</button>`,a=>{if(a==='rl')f.src=MP;if(a==='win')window.open(MP,'_blank')});
   const fit=()=>{const w=body.clientWidth,h=body.clientHeight;if(!w||!h)return;const sc=Math.min(1,h/600,w/420);Object.assign(f.style,{width:(w/sc)+'px',height:(h/sc)+'px',transform:`scale(${sc})`,transformOrigin:'0 0'});try{const d=f.contentDocument;if(d&&d.documentElement){d.documentElement.style.overflow='hidden';d.body.style.overflow='hidden'}}catch(e){}};
   f.addEventListener('load',fit);
   new ResizeObserver(fit).observe(body);
+  const mb=$('.mbar',body),tt=$('.tt',mb),pp=$('.pp',mb);
+  const doc=()=>{try{return f.contentDocument}catch(e){return null}};
+  mb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
+    if(m==='big'){const x=layout.side.find(x=>x.type==='music');if(x){x.mini=false;saveLayout();arrange()}return}
+    const d=doc(),el=d&&d.getElementById(m);if(el){el.click();setTimeout(paint,150)}else{toast('이 화면에서는 미니 바로 조작할 수 없어요. 크게 보기로 눌러 주세요')}});
+  function paint(){const d=doc();if(!d||!d.getElementById('title'))return;const t=d.getElementById('title').textContent.trim(),sb=(d.getElementById('sub')||{}).textContent||'';tt.innerHTML=`${esc(t||'뮤직플레이어')}<small>${esc(sb.trim())}</small>`;const pl=(d.getElementById('play')||{}).innerHTML||'';pp.textContent=pl.includes('M8 4h3.2')?'❚❚':'▶'}
+  setInterval(paint,1000);
   return {update(){}};
 };
 
@@ -2878,55 +2947,92 @@ W.seats=(body,P)=>{
     c.querySelector('[data-a=sv]').onclick=()=>{api('seatSet',{no,name:c.querySelector('#sn').value});closeDlg()};
     c.querySelector('[data-x]').onclick=closeDlg;const h=c.querySelector('[data-a=hd]'),f=c.querySelector('[data-a=fr]');if(h)h.onclick=()=>{api('handDown',{no});closeDlg()};if(f)f.onclick=()=>{api('seatFree',{no});closeDlg()};
   });
+  const fitTables=()=>{const avail=tb.clientWidth-20;$$('.tview',tb).forEach(v=>{const w=parseFloat(v.style.width)||0;v.style.zoom=w>avail&&avail>60?(avail/w).toFixed(3):''})};
+  new ResizeObserver(fitTables).observe(tb);
   let last='';
   return {update(){
-    const k=JSON.stringify(st.seats);if(k===last)return;last=k;
+    const k=JSON.stringify(st.seats)+JSON.stringify(st.tshape||[]);if(k===last)return;last=k;
     const seats=st.seats||[],tk=seats.filter(s=>s.client).length,hd=seats.filter(s=>s.hand);
     bar.innerHTML=`착석 <b>${tk}</b>/${seats.length}${hd.length?` · 손 든 자리 <b style="color:var(--hot)">${hd.map(s=>s.no+'번').join(', ')}</b>`:''}`;
-    tb.innerHTML=(st.tables||[]).map((n,ti)=>`<div class="tbl"><div class="tl">${ti+1}테이블 · ${n}명</div><div class="sts">${seats.filter(s=>s.table===ti+1).map(s=>`<button class="st ${s.client?'tk':''} ${s.hand?'hd':''} ${s.name?'named':''}" data-no="${s.no}" title="${s.no}번${s.name?' · '+esc(s.name):''}"><span class="c">${s.name?esc(s.name):s.no}</span><span class="nm">${s.name?s.no+'번':''}</span></button>`).join('')}</div></div>`).join('');
+    tb.innerHTML=(st.tables||[]).map((n,ti)=>tableHTML(ti,seats.filter(s=>s.table===ti+1),(st.tshape||[])[ti]||'rect')).join('');
+    fitTables();
   }};
 };
+function seatBtn(s,x,y){return `<button class="st ${s.client?'tk':''} ${s.hand?'hd':''} ${s.name?'named':''}" data-no="${s.no}" title="${s.no}번${s.name?' · '+esc(s.name):''}" style="left:${x}px;top:${y}px"><span class="c">${s.name?esc(s.name):s.no}</span><span class="nm">${s.name?s.no+'번':''}</span></button>`}
+function tableHTML(ti,ss,shape){
+  const n=ss.length,G=58,M=40;let W,H,desk,pos=[];
+  if(shape==='round'){
+    const R=Math.max(46,n*58/(2*Math.PI)+14),D=Math.max(56,(R-30)*2);W=H=(R+M)*2;
+    desk=`<div class="desk round" style="left:${W/2-D/2}px;top:${H/2-D/2}px;width:${D}px;height:${D}px">${ti+1}</div>`;
+    pos=ss.map((s,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [W/2+Math.cos(a)*R,H/2+Math.sin(a)*R]});
+  }else{
+    const ends=shape==='long'?0:(n>=6?2:(n===3||n===5?1:0)),side=n-ends,top=Math.ceil(side/2),bot=side-top;
+    const cols=Math.max(top,1),dw=Math.max(70,cols*G),dh=ends?Math.max(56,G):52;W=dw+M*2+(ends?M*1.2:0)*2;H=dh+M*2+30;
+    const dx=(W-dw)/2,dy=(H-dh)/2;desk=`<div class="desk rect" style="left:${dx}px;top:${dy}px;width:${dw}px;height:${dh}px">${ti+1}</div>`;
+    let k=0;for(let i=0;i<top;i++)pos.push([dx+dw*(i+.5)/top,dy-24]);
+    if(ends>=1)pos.push([dx+dw+28,dy+dh/2]);
+    for(let i=bot-1;i>=0;i--)pos.push([dx+dw*(i+.5)/bot,dy+dh+24]);
+    if(ends>=2)pos.push([dx-28,dy+dh/2]);
+  }
+  return `<div class="tbl"><div class="tl">${ti+1}테이블 · ${n}명</div><div class="tview" style="width:${Math.round(W)}px;height:${Math.round(H)}px">${desk}${ss.map((s,i)=>seatBtn(s,Math.round(pos[i][0]),Math.round(pos[i][1]))).join('')}</div></div>`;
+}
 function seatSetup(){
-  let t=[...(st.tables||[4])];
-  const c=openDlg(`<h3>자리 세팅</h3><p class="fine">테이블 수와 테이블별 인원을 정하면 1번부터 차례로 자리 번호가 붙어요. 자리를 누르면 앉은 분 이름을 적을 수 있어요.</p><label>테이블 수</label><div style="display:flex;gap:6px;align-items:center"><button data-a="m">−</button><input id="tn" type="number" min="1" max="40" style="width:80px;text-align:center"><button data-a="p">+</button><span style="flex:1"></span><span class="fine">모두</span><input id="all" type="number" min="1" max="30" style="width:70px" placeholder="명"><button data-a="all">같게</button></div><label>테이블별 인원</label><div class="trow" id="tr"></div><p class="fine" id="sum"></p><div class="acts"><button data-x>취소</button><button class="pri" data-ok>적용하기</button></div>`);
+  let t=[...(st.tables||[4])],sh=(st.tables||[4]).map((_,i)=>(st.tshape||[])[i]||'rect');
+  const c=openDlg(`<h3>자리 세팅</h3><p class="fine">테이블 수와 테이블별 인원을 정하면 1번부터 차례로 자리 번호가 붙어요. 자리를 누르면 앉은 분 이름을 적을 수 있어요.</p><label>테이블 수</label><div style="display:flex;gap:6px;align-items:center"><button data-a="m">−</button><input id="tn" type="number" min="1" max="40" style="width:80px;text-align:center"><button data-a="p">+</button><span style="flex:1"></span><span class="fine">모두</span><input id="all" type="number" min="1" max="30" style="width:70px" placeholder="명"><button data-a="all">같게</button><select id="alls"><option value="">모양 같게…</option><option value="rect">사각</option><option value="long">긴 테이블</option><option value="round">원형</option></select></div><label>테이블별 인원과 모양</label><div class="trow2" id="tr"></div><p class="fine" id="sum"></p><div class="acts"><button data-x>취소</button><button class="pri" data-ok>적용하기</button></div>`);
   const tr=c.querySelector('#tr'),tn=c.querySelector('#tn'),sum=c.querySelector('#sum');
-  const draw=()=>{tn.value=t.length;let no=1;tr.innerHTML=t.map((n,i)=>{const a=no;no+=n;return `<div>${i+1}테이블 <small>(${a}~${no-1}번)</small><input type="number" min="1" max="30" data-i="${i}" value="${n}"></div>`}).join('');sum.textContent=`모두 ${no-1}자리 · 적용하면 적어 둔 이름은 비워져요.`};
+  const SH={rect:'사각 테이블',long:'긴 테이블(양옆만)',round:'원형 테이블'};
+  const draw=()=>{tn.value=t.length;let no=1;tr.innerHTML=t.map((n,i)=>{const a=no;no+=n;return `<div class="tr1">${i+1}테이블 <small>(${a}~${no-1}번)</small></div><input type="number" min="1" max="30" data-i="${i}" value="${n}"><select data-s="${i}">${Object.entries(SH).map(([k,v])=>`<option value="${k}" ${sh[i]===k?'selected':''}>${v}</option>`).join('')}</select>`}).join('');sum.textContent=`모두 ${no-1}자리 · 적용하면 적어 둔 이름은 비워져요.`};
   draw();
-  tr.addEventListener('input',e=>{const i=+e.target.dataset.i;t[i]=clamp(parseInt(e.target.value)||1,1,30);let no=1;$$('div',tr).forEach((d,j)=>{const a=no;no+=t[j];d.querySelector('small').textContent=`(${a}~${no-1}번)`});sum.textContent=`모두 ${no-1}자리 · 적용하면 적어 둔 이름은 비워져요.`});
-  tn.addEventListener('change',()=>{const n=clamp(parseInt(tn.value)||1,1,40);while(t.length<n)t.push(t[t.length-1]||4);t.length=n;draw()});
-  c.querySelector('[data-a=m]').onclick=()=>{if(t.length>1){t.pop();draw()}};
-  c.querySelector('[data-a=p]').onclick=()=>{if(t.length<40){t.push(t[t.length-1]||4);draw()}};
+  tr.addEventListener('change',e=>{if(e.target.dataset.s!=null)sh[+e.target.dataset.s]=e.target.value});
+  tr.addEventListener('input',e=>{if(e.target.dataset.i==null)return;const i=+e.target.dataset.i;t[i]=clamp(parseInt(e.target.value)||1,1,30);let no=1;$$('.tr1',tr).forEach((d,j)=>{const a=no;no+=t[j];d.querySelector('small').textContent=`(${a}~${no-1}번)`});sum.textContent=`모두 ${no-1}자리 · 적용하면 적어 둔 이름은 비워져요.`});
+  tn.addEventListener('change',()=>{const n=clamp(parseInt(tn.value)||1,1,40);while(t.length<n){t.push(t[t.length-1]||4);sh.push(sh[sh.length-1]||'rect')}t.length=n;sh.length=n;draw()});
+  c.querySelector('[data-a=m]').onclick=()=>{if(t.length>1){t.pop();sh.pop();draw()}};
+  c.querySelector('[data-a=p]').onclick=()=>{if(t.length<40){t.push(t[t.length-1]||4);sh.push(sh[sh.length-1]||'rect');draw()}};
   c.querySelector('[data-a=all]').onclick=()=>{const n=clamp(parseInt(c.querySelector('#all').value)||0,0,30);if(n){t=t.map(()=>n);draw()}};
+  c.querySelector('#alls').onchange=e=>{if(e.target.value){sh=sh.map(()=>e.target.value);draw();e.target.value=''}};
   c.querySelector('[data-x]').onclick=closeDlg;
-  c.querySelector('[data-ok]').onclick=()=>{api('seats',{tables:t}).then(()=>toast('자리 번호를 새로 붙였어요'));closeDlg()};
+  c.querySelector('[data-ok]').onclick=()=>{api('seats',{tables:t,shapes:sh}).then(()=>toast('자리 번호를 새로 붙였어요'));closeDlg()};
 }
 
 W.lesson=(body,P)=>{
   body.innerHTML=`<ol class="steps"></ol>`;
   P.actions(`<button class="sm" data-a="prev">이전</button><button class="sm" data-a="next">다음</button><button class="sm" data-a="tv">TV</button><button class="sm ghost" data-a="ed">편집</button>`,a=>{
-    if(a==='prev'&&st.cur>0)api('cur',{cur:st.cur-1});
-    if(a==='next'&&st.cur<st.steps.length-1)api('cur',{cur:st.cur+1});
-    if(a==='tv')setShow({kind:'step'});
+    if(a==='prev'&&st.cur>0)goStep(st.cur-1);
+    if(a==='next'&&st.cur<st.steps.length-1)goStep(st.cur+1);
+    if(a==='tv'){const t=st.steps[st.cur];const m=t&&t.media&&mediaById(t.media);if(m)showMedia(m);else setShow({kind:'step'})}
     if(a==='ed')stepEdit();
   });
   const ol=$('.steps',body);
-  ol.addEventListener('click',e=>{const li=e.target.closest('li');if(li&&li.dataset.i)api('cur',{cur:+li.dataset.i})});
+  ol.addEventListener('click',e=>{const li=e.target.closest('li');if(li&&li.dataset.i)goStep(+li.dataset.i)});
   let last='';
-  return {update(){const k=JSON.stringify(st.steps)+st.cur;if(k===last)return;last=k;
-    ol.innerHTML=(st.steps||[]).length?st.steps.map((s,i)=>`<li data-i="${i}" class="${i===st.cur?'cur':''}"><span class="no">${i+1}</span><div><div class="ti">${esc(s.title)}</div><div class="bd">${esc(s.body)}</div></div></li>`).join(''):`<div class="empty">'편집'으로 오늘 수업 단계를 적어 두세요.</div>`;
+  return {update(){const k=JSON.stringify(st.steps)+st.cur+JSON.stringify((st.media||[]).map(m=>m.id+m.title));if(k===last)return;last=k;
+    ol.innerHTML=(st.steps||[]).length?st.steps.map((s,i)=>`<li data-i="${i}" class="${i===st.cur?'cur':''}"><span class="no">${i+1}</span><div><div class="ti">${esc(s.title)}</div><div class="bd">${esc(s.body)}</div>${s.media&&mediaById(s.media)?`<span class="att">▶ ${esc(mediaById(s.media).title)}</span>`:''}</div>${s.min?`<span class="mn">${s.min}분</span>`:''}</li>`).join(''):`<div class="empty">'편집'으로 오늘 수업 단계를 적어 두세요.</div>`;
     const c=ol.querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'});
   }};
 };
+function showMedia(m){setShow(m.kind==='video'?{kind:'media',id:m.id,page:1,cmd:'play'}:{kind:'media',id:m.id,page:1})}
+function goStep(i){api('cur',{cur:i});const t=st.steps[i];const m=t&&t.media&&mediaById(t.media);if(m)showMedia(m)}
 function stepEdit(){
   let s=JSON.parse(JSON.stringify(st.steps||[]));
-  const c=openDlg(`<h3>강의 내용 편집</h3><p class="fine">단계를 누르면 지금 진행 중인 단계로 강조되고, TV 버튼으로 크게 띄울 수 있어요.</p><div id="se"></div><button data-a="add">+ 단계 추가</button><div class="acts"><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);
-  const box=c.querySelector('#se');
-  const sync=()=>$$('.stepE',box).forEach((d,i)=>{s[i].title=d.querySelector('input').value;s[i].body=d.querySelector('textarea').value});
-  const draw=()=>{box.innerHTML=s.map((x,i)=>`<div class="stepE" data-i="${i}"><div class="r"><b style="align-self:center;width:22px">${i+1}</b><input value="${esc(x.title)}" placeholder="단계 제목" maxlength="80"><button class="sm" data-a="up">↑</button><button class="sm" data-a="dn">↓</button><button class="sm" data-a="rm">삭제</button></div><textarea rows="2" placeholder="설명 (선택)">${esc(x.body)}</textarea></div>`).join('')};
+  const opts=sel=>`<option value="">— 자료 없음 —</option>`+(st.media||[]).map(m=>`<option value="${esc(m.id)}" ${m.id===sel?'selected':''}>${esc(m.title)}</option>`).join('');
+  const c=openDlg(`<h3>강의 내용 편집</h3><p class="fine">단계마다 자료함의 자료를 붙여 두면, 그 단계를 누를 때 TV에 바로 떠요. 분을 적으면 타이머가 단계별로 시간을 재요.</p><div id="se"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button data-a="add">+ 단계 추가</button><button data-a="pick">+ 자료함에서 불러오기</button></div><p class="fine" id="sm"></p><div class="acts"><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);
+  const box=c.querySelector('#se'),sm=c.querySelector('#sm');
+  const sumT=()=>{const t=s.reduce((a,x)=>a+(+x.min||0),0);sm.textContent=t?`단계 시간 합계 ${t}분${st.classMin?` · 총 수업시간 ${st.classMin}분`:''}`:''};
+  const sync=()=>{$$('.stepE',box).forEach((d,i)=>{s[i].title=d.querySelector('input').value;s[i].body=d.querySelector('textarea').value;s[i].media=d.querySelector('select').value;s[i].min=clamp(parseInt(d.querySelector('.mi').value)||0,0,600)});sumT()};
+  const draw=()=>{box.innerHTML=s.map((x,i)=>`<div class="stepE" data-i="${i}"><div class="r"><b style="align-self:center;width:22px">${i+1}</b><input value="${esc(x.title)}" placeholder="단계 제목" maxlength="80"><button class="sm" data-a="up">↑</button><button class="sm" data-a="dn">↓</button><button class="sm" data-a="rm">삭제</button></div><textarea rows="2" placeholder="설명 (선택)">${esc(x.body)}</textarea><div class="r2"><span class="fine">자료</span><select>${opts(x.media)}</select><input class="mi" type="number" min="0" max="600" placeholder="분" value="${x.min||''}"><span class="fine">분</span></div></div>`).join('');sumT()};
   draw();
+  box.addEventListener('input',sync);box.addEventListener('change',sync);
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sync();const i=+b.closest('.stepE').dataset.i,a=b.dataset.a;
     if(a==='rm')s.splice(i,1);if(a==='up'&&i>0)[s[i-1],s[i]]=[s[i],s[i-1]];if(a==='dn'&&i<s.length-1)[s[i+1],s[i]]=[s[i],s[i+1]];draw()});
-  c.querySelector('[data-a=add]').onclick=()=>{sync();s.push({title:'',body:''});draw();const ins=$$('.stepE input',box);ins[ins.length-1].focus()};
+  c.querySelector('[data-a=add]').onclick=()=>{sync();s.push({title:'',body:''});draw();const ins=$$('.stepE input:not(.mi)',box);ins[ins.length-1].focus()};
+  c.querySelector('[data-a=pick]').onclick=()=>{sync();
+    if(!(st.media||[]).length){toast('자료함이 비어 있어요');return}
+    const ov=document.createElement('div');ov.className='card';ov.style.cssText='position:fixed;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3000;width:min(460px,92vw);background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 20px 50px -20px rgba(0,0,0,.4)';
+    ov.innerHTML=`<h3 style="margin-top:0">자료함에서 불러오기</h3><p class="fine">고른 자료마다 단계가 하나씩 생겨요. 순서는 자료함 순서를 따라요.</p><div class="pick">${st.media.map(m=>`<label><input type="checkbox" value="${esc(m.id)}"> ${esc(m.title)}</label>`).join('')}</div><div class="acts"><button data-c>닫기</button><button class="pri" data-g>넣기</button></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('[data-c]').onclick=()=>ov.remove();
+    ov.querySelector('[data-g]').onclick=()=>{const ids=[...ov.querySelectorAll('input:checked')].map(x=>x.value);ids.forEach(id=>{const m=mediaById(id);if(m)s.push({title:m.title,body:'',media:id})});ov.remove();draw()};
+  };
   c.querySelector('[data-x]').onclick=closeDlg;
   c.querySelector('[data-ok]').onclick=()=>{sync();api('steps',{steps:s});closeDlg()};
 }
@@ -2941,31 +3047,65 @@ W.board=(body)=>{
     ul.innerHTML=(st.board||[]).length?st.board.map(n=>`<li data-id="${esc(n.id)}"><div class="tx">${esc(n.text)}<div class="tm">${hhmm(n.at)}</div></div><button class="sm" data-a="tv">TV</button><button class="sm ghost" data-a="del">삭제</button></li>`).join(''):`<div class="empty">와이파이 안내, 준비물, 쉬는 시간 같은 공지를 올려 보세요.</div>`}};
 };
 
-W.timer=(body)=>{
-  body.innerHTML=`<div class="timer"><div class="big">05:00</div><div class="row">${[3,5,10,15,20].map(m=>`<button class="sm" data-m="${m}">${m}분</button>`).join('')}</div><div class="row"><button class="sm pri" data-a="go">시작</button><button class="sm" data-a="rs">처음으로</button></div></div>`;
-  let total=300,left=300,run=false,end=0,iv;
-  const big=$('.big',body),box=$('.timer',body),go=$('[data-a=go]',body);
-  const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
-  const paint=()=>{big.textContent=fmt(Math.max(0,Math.ceil(left)));go.textContent=run?'멈춤':'시작';box.classList.toggle('end',left<=0)};
-  const tick=()=>{left=(end-Date.now())/1000;if(left<=0){left=0;run=false;clearInterval(iv);beep(660,.5);setTimeout(()=>beep(880,.5),600)}paint()};
-  body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.m){total=left=+b.dataset.m*60;run=false;clearInterval(iv)}
-    if(b.dataset.a==='go'){if(run){run=false;clearInterval(iv)}else if(left>0){run=true;end=Date.now()+left*1000;iv=setInterval(tick,250)}}
-    if(b.dataset.a==='rs'){run=false;clearInterval(iv);left=total}
+W.timer=(body,P)=>{
+  body.innerHTML=`<div class="tm2">
+   <div class="blk" data-b="cls"><div class="lb"><span>총 수업시간</span><span class="ci"></span></div><div class="big">--:--</div><div class="bar"><i></i></div></div>
+   <div class="blk" data-b="stp"><div class="lb"><span class="sn">현재 단계</span><span class="si"></span></div><div class="mid">--:--</div><div class="bar"><i></i></div></div>
+   <div class="row"><button class="sm pri" data-a="go">수업 시작</button><button class="sm" data-a="nx">다음 단계</button><button class="sm ghost" data-a="rs">처음으로</button></div>
+   <div class="blk" data-b="q"><div class="lb"><span>빠른 타이머</span></div><div class="mid">05:00</div><div class="row">${[3,5,10,15].map(m=>`<button class="sm" data-q="${m}">${m}분</button>`).join('')}<button class="sm" data-a="qg">시작</button></div></div></div>`;
+  P.actions(`<button class="sm" data-a="set">시간 세팅</button>`,a=>{if(a==='set')timerSetup()});
+  const T=LS.get('lc.timer',{acc:0,start:0,sAcc:0,sStart:0,sCur:-1});
+  const save=()=>LS.set('lc.timer',T);
+  const fmt=x=>{const n=x<0,a=Math.abs(Math.round(x));const h=Math.floor(a/3600),m=Math.floor(a%3600/60),sec=a%60,p=v=>String(v).padStart(2,'0');return (n?'+':'')+(h?h+':'+p(m):p(m))+':'+p(sec)};
+  const el=k=>$(`[data-b=${k}]`,body);const go=$('[data-a=go]',body);
+  let q={total:300,left:300,run:false,end:0},beeped={c:false,s:-1};
+  const now=()=>Date.now()/1000;
+  const clsEl=()=>T.acc+(T.start?now()-T.start:0),stpEl=()=>T.sAcc+(T.sStart?now()-T.sStart:0);
+  function paint(){
+    if(!st)return;const cm=(st.classMin||0)*60,stp=(st.steps||[])[st.cur],sm=((stp&&stp.min)||0)*60;
+    if(T.sCur!==st.cur){T.sCur=st.cur;T.sAcc=0;T.sStart=T.start?now():0;save()}
+    const ce=clsEl(),se=stpEl();
+    const c=el('cls');c.querySelector('.big').textContent=cm?fmt(cm-ce):fmt(ce);c.querySelector('.ci').textContent=cm?`${st.classMin}분 중 ${fmt(ce)} 지남`:'세팅 없음 · 지난 시간';c.querySelector('i').style.width=cm?Math.min(100,ce/cm*100)+'%':'0';c.classList.toggle('over',!!cm&&ce>cm);
+    const sb=el('stp');sb.querySelector('.sn').textContent=stp?`${st.cur+1}단계 · ${stp.title||''}`:'현재 단계';sb.querySelector('.mid').textContent=sm?fmt(sm-se):fmt(se);sb.querySelector('.si').textContent=sm?`${stp.min}분`:'시간 없음';sb.querySelector('i').style.width=sm?Math.min(100,se/sm*100)+'%':'0';sb.classList.toggle('over',!!sm&&se>sm);
+    if(cm&&ce>=cm&&!beeped.c&&T.start){beeped.c=true;beep(660,.5);setTimeout(()=>beep(880,.6),600);toast('총 수업시간이 끝났어요')}
+    if(sm&&se>=sm&&beeped.s!==st.cur&&T.start){beeped.s=st.cur;beep(880,.35);toast(`${st.cur+1}단계 시간이 끝났어요`);flash('timer')}
+    go.textContent=T.start?'멈춤':(T.acc?'이어서':'수업 시작');
+    if(q.run){q.left=Math.max(0,q.end-now());if(q.left<=0){q.run=false;beep(660,.5);setTimeout(()=>beep(880,.5),600)}}
+    el('q').querySelector('.mid').textContent=fmt(q.left);$('[data-a=qg]',body).textContent=q.run?'멈춤':'시작';el('q').classList.toggle('over',q.left<=0);
+  }
+  body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+    if(a==='go'){if(T.start){T.acc=clsEl();T.sAcc=stpEl();T.start=0;T.sStart=0}else{T.start=now();T.sStart=now()}save()}
+    if(a==='nx'&&st.cur<st.steps.length-1)goStep(st.cur+1);
+    if(a==='rs')confirmDlg('총 수업시간과 단계 시간을 처음으로 되돌릴까요?',()=>{Object.assign(T,{acc:0,start:0,sAcc:0,sStart:0,sCur:st.cur});beeped={c:false,s:-1};save();paint()},'되돌리기');
+    if(b.dataset.q){q={total:+b.dataset.q*60,left:+b.dataset.q*60,run:false,end:0}}
+    if(a==='qg'){if(q.run){q.run=false}else if(q.left>0){q.run=true;q.end=now()+q.left}}
     paint()});
-  paint();return {update(){}};
+  setInterval(paint,250);paint();
+  return {update:paint};
 };
+function timerSetup(){
+  const steps=JSON.parse(JSON.stringify(st.steps||[]));
+  const c=openDlg(`<h3>타이머 시간 세팅</h3><label>총 수업시간 (분)</label><input id="cm" type="number" min="0" max="600" style="width:120px" value="${st.classMin||''}" placeholder="예: 120"><label>수업 단계별 시간 (분)</label><div class="tset">${steps.length?steps.map((x,i)=>`<span>${i+1}. ${esc(x.title||'(제목 없음)')}</span><input type="number" min="0" max="600" data-i="${i}" value="${x.min||''}" placeholder="분">`).join(''):'<span class="fine">강의 내용에 단계를 먼저 적어 주세요</span><span></span>'}</div><p class="fine" id="ts"></p><div class="acts"><button data-a="even">총 시간을 단계에 똑같이 나누기</button><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);
+  const ts=c.querySelector('#ts'),cm=c.querySelector('#cm');
+  const sum=()=>{const t=$$('.tset input',c).reduce((a,x)=>a+(parseInt(x.value)||0),0),C=parseInt(cm.value)||0;ts.textContent=`단계 합계 ${t}분`+(C?` / 총 ${C}분`+(t>C?' · 단계 합계가 더 길어요':t<C?` · ${C-t}분 남음(쉬는 시간 등)`:' · 딱 맞아요'):'')};
+  c.addEventListener('input',sum);sum();
+  c.querySelector('[data-a=even]').onclick=()=>{const C=parseInt(cm.value)||0,ins=$$('.tset input',c);if(!C||!ins.length){toast('총 수업시간과 단계를 먼저 정해 주세요');return}const base=Math.floor(C/ins.length);let r=C-base*ins.length;ins.forEach(x=>{x.value=base+(r-->0?1:0)});sum()};
+  c.querySelector('[data-x]').onclick=closeDlg;
+  c.querySelector('[data-ok]').onclick=()=>{$$('.tset input',c).forEach(x=>{steps[+x.dataset.i].min=clamp(parseInt(x.value)||0,0,600)});api('classMin',{min:clamp(parseInt(cm.value)||0,0,600)});api('steps',{steps});closeDlg();toast('타이머 시간을 저장했어요')};
+}
 
 /* ---------- 패널 배치: TV + 옆에 고정한 패널(경계선으로 크기 나눔) + 아래 바(누르면 팝업) ---------- */
 function makePanel(type){
   const el=document.createElement('div');el.className='panel hid '+type;el.dataset.id=type;
-  el.innerHTML=`<div class="pbox"><div class="ph"><span class="pt">${esc(TYPES[type][0])}</span><span class="pa"></span><span class="pw"><button class="ghost" data-w="min" title="아래 바로 접기">접기</button><button data-w="pin" title="TV 옆에 고정">옆에 고정</button><button class="ghost" data-w="close" title="닫기">닫기</button></span></div><div class="pb"></div></div>`;
+  el.innerHTML=`<div class="pbox"><div class="ph"><span class="pt">${esc(TYPES[type][0])}</span><span class="pa"></span><span class="pw"><button class="ghost" data-w="mini" title="재생 버튼만 긴 바로">미니</button><button class="ghost" data-w="pair" title="위 패널과 가로로 나란히 / 다시 위아래로">나란히</button><button class="ghost" data-w="min" title="아래 바로 접기">접기</button><button data-w="pin" title="TV 옆에 고정">옆에 고정</button><button class="ghost" data-w="close" title="닫기">닫기</button></span></div><div class="pb"></div></div>`;
   const P={el,id:type,type,actions(html,fn){const pa=el.querySelector('.pa');pa.innerHTML=html;pa.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a)fn(b.dataset.a,b)})}};
   P.w=W[type]($('.pb',el),P);
   el.querySelector('.pw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;
     if(w==='close'){popup=null;arrange()}
     if(w==='pin'){if(!layout.side.some(x=>x.type===type))layout.side.push({type,h:1});popup=null;saveLayout();arrange()}
     if(w==='min'){layout.side=layout.side.filter(x=>x.type!==type);saveLayout();arrange()}
+    if(w==='pair'){const x=layout.side.find(x=>x.type===type);if(x){x.pair=!x.pair;saveLayout();arrange()}}
+    if(w==='mini'){const x=layout.side.find(x=>x.type===type);if(x){x.mini=!x.mini;saveLayout();arrange()}}
   });
   $('#inner').appendChild(el);
   return P;
@@ -2983,14 +3123,29 @@ $('#popbg').addEventListener('pointerdown',()=>{popup=null;arrange()});
 function narrow(){return $('#inner').clientWidth<700}
 function sideList(){return narrow()?[]:layout.side.filter(x=>DOCK.includes(x.type))}
 function put(el,x,y,w,h){Object.assign(el.style,{left:x+'px',top:y+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px'})}
+function sideRows(side){const rows=[];for(const x of side){if(x.pair&&rows.length&&rows[rows.length-1].length<2&&!x.mini&&!rows[rows.length-1][0].mini)rows[rows.length-1].push(x);else rows.push([x])}return rows}
+const MINIH=58;
+function rowFixed(r){return r.length===1&&r[0].mini&&r[0].type==='music'}
 function arrange(){
   const inner=$('#inner'),Wd=inner.clientWidth,Ht=inner.clientHeight;if(!Wd||!panels.has('tv'))return;
   $$('.split',inner).forEach(x=>x.remove());
   const side=sideList(),tvW=side.length?Math.round(Wd*clamp(layout.split,35,85)/100):Wd;
   const tv=panels.get('tv');tv.el.className='panel tv';put(tv.el,0,0,tvW,Ht);
-  const tot=side.reduce((a,x)=>a+(x.h||1),0);let y=0;
-  side.forEach((x,i)=>{const h=i===side.length-1?Ht-y:Math.round(Ht*(x.h||1)/tot);const p=panels.get(x.type);p.el.className='panel side '+x.type;put(p.el,tvW,y+(i?8:0),Wd-tvW,h-(i?8:0)-(i<side.length-1?8:0));
-    if(i>0){const sp=document.createElement('div');sp.className='split h';put(sp,tvW,y,Wd-tvW,14);sp.style.height='14px';sp.onpointerdown=e=>dragH(e,i);inner.appendChild(sp)}
+  const rows=sideRows(side),SW=Wd-tvW;
+  const fixedH=rows.filter(rowFixed).length*MINIH,flexRows=rows.filter(r=>!rowFixed(r));
+  const tot=flexRows.reduce((a,r)=>a+(r[0].h||1),0)||1,avail=Math.max(60,Ht-fixedH);
+  let y=0;
+  rows.forEach((r,i)=>{
+    const last=i===rows.length-1,fixed=rowFixed(r);
+    const h=last?Ht-y:(fixed?MINIH:Math.round(avail*(r[0].h||1)/tot));
+    const top=y+(i?8:0),hh=h-(i?8:0)-(last?0:8);
+    const wl=clamp(r[0].w||.5,.2,.8);
+    r.forEach((x,j)=>{const p=panels.get(x.type);
+      p.el.className='panel side '+x.type+(i===0&&j===0?' first':'')+(x.mini&&x.type==='music'?' mini':'');
+      if(r.length===1)put(p.el,tvW,top,SW,hh);
+      else{const lw=Math.round(SW*wl);if(j===0)put(p.el,tvW,top,lw-4,hh);else put(p.el,tvW+lw+4,top,SW-lw-4,hh)}});
+    if(r.length===2){const sp=document.createElement('div');sp.className='split v cv';const lw=Math.round(SW*wl);put(sp,tvW+lw-7,top,14,hh);sp.style.width='14px';sp.onpointerdown=e=>dragW(e,r[0],top);inner.appendChild(sp)}
+    if(i>0&&!fixed&&!rowFixed(rows[i-1])){const sp=document.createElement('div');sp.className='split h';put(sp,tvW,y,SW,14);sp.style.height='14px';sp.onpointerdown=e=>dragH(e,i);inner.appendChild(sp)}
     y+=h});
   if(side.length){const sp=document.createElement('div');sp.className='split v';put(sp,tvW,0,14,Ht);sp.style.width='14px';sp.onpointerdown=dragV;inner.appendChild(sp)}
   if(popup&&side.some(x=>x.type===popup))popup=null;
@@ -3001,13 +3156,15 @@ function arrange(){
   $$('#dock .dk').forEach(b=>{b.classList.toggle('pinned',side.some(x=>x.type===b.dataset.t));b.classList.toggle('open',b.dataset.t===popup)});
   $('#canvas').style.setProperty('--toph',$('#top').offsetHeight+'px');
 }
+function dragW(e,x,top){const r=$('#inner').getBoundingClientRect(),tvW=r.width*clamp(layout.split,35,85)/100,SW=r.width-tvW;drag(e,ev=>{x.w=clamp((ev.clientX-r.left-tvW)/SW,.2,.8);arrange()})}
 function drag(e,mv){e.preventDefault();dragging=true;document.body.classList.add('dragging');
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);dragging=false;document.body.classList.remove('dragging');saveLayout()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 function dragV(e){const r=$('#inner').getBoundingClientRect();drag(e,ev=>{layout.split=clamp(Math.round((ev.clientX-r.left)/r.width*1000)/10,35,85);arrange()})}
-function dragH(e,i){const r=$('#inner').getBoundingClientRect(),side=sideList(),tot=side.reduce((a,x)=>a+(x.h||1),0);
-  let top=0;for(let k=0;k<i-1;k++)top+=r.height*(side[k].h||1)/tot;
-  const a=side[i-1],b=side[i],pair=(a.h||1)+(b.h||1),span=r.height*pair/tot;
+function dragH(e,i){const r=$('#inner').getBoundingClientRect(),rows=sideRows(sideList());
+  const fixedH=rows.filter(rowFixed).length*MINIH,flex=rows.filter(x=>!rowFixed(x)),tot=flex.reduce((a,x)=>a+(x[0].h||1),0),avail=r.height-fixedH;
+  let top=0;for(let k=0;k<i-1;k++)top+=rowFixed(rows[k])?MINIH:avail*(rows[k][0].h||1)/tot;
+  const a=rows[i-1][0],b=rows[i][0],pair=(a.h||1)+(b.h||1),span=avail*pair/tot;
   drag(e,ev=>{const f=clamp((ev.clientY-r.top-top)/span,.15,.85);a.h=pair*f;b.h=pair*(1-f);arrange()})}
 new ResizeObserver(()=>arrange()).observe($('#inner'));
 let lastSentLayout='';
@@ -3149,6 +3306,8 @@ document.addEventListener('keydown',e=>{
   if(RKEYS.has(e.key)){e.preventDefault();remoteKey(e.key,e.shiftKey)}
 });
 boot();
+
+(function(){const D=['일','월','화','수','목','금','토'];const t=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');const a=$('#clkT'),d=$('#clkD');if(!a)return;a.innerHTML=`${p(n.getHours())}<span class="col">:</span>${p(n.getMinutes())}<span class="col">:</span>${p(n.getSeconds())}`;d.textContent=`${n.getMonth()+1}.${p(n.getDate())} (${D[n.getDay()]})`};t();setInterval(t,1000)})();
 }
 </script>
 </body>
