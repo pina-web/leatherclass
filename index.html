@@ -123,6 +123,15 @@ body.free .panel.fr.music.mini .mbar{display:flex!important}
 #freeGuide{position:absolute;pointer-events:none;border:1px dashed var(--accent);border-radius:12px;display:none;z-index:999}
 
 /* 시계 */
+.tmini{display:none;margin-left:6px;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;white-space:nowrap}
+body.tmon .tmini{display:flex}
+.tmini .tv1{font:700 20px/1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums}
+.tmini .tv2{font:600 13px/1.1 system-ui,sans-serif;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.tmini .tv2 b{font:700 15px/1 "SF Mono","Consolas","Menlo",monospace;color:var(--ink);margin-left:4px}
+.tmini.over .tv1,.tmini .tv2.over b{color:var(--hot)}
+.tmini button{min-height:30px;padding:2px 9px;font-size:13px}
+.tmini .ic{font-size:14px}
+body.tvonly .tmini{display:none!important}
 .clock{margin-left:6px;font:700 22px/1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap;display:flex;align-items:baseline;gap:8px}
 .clock small{font:600 12px/1 system-ui,sans-serif;letter-spacing:0;color:var(--muted)}
 .clock .col{animation:blink 1s steps(1) infinite}
@@ -383,6 +392,7 @@ body:not(.locked) #gate{display:none}
     </div>
   </div>
   <button id="fsB" title="전체 화면">전체 화면</button>
+  <div class="tmini" id="tmini" title="타이머 (미니)"><span class="ic">⏱</span><span class="tv1" id="tmT">--:--</span><span class="tv2" id="tmS"></span><button id="tmGo" title="수업 시작/멈춤">▶</button><button class="ghost" id="tmBig" title="타이머 크게 보기">크게</button></div>
   <div class="clock" id="clock" title="현재 시각"><small id="clkD"></small><span id="clkT">--:--</span></div>
 </header>
 <main id="canvas"><div id="inner"><div id="popbg"></div></div><nav id="dock" aria-label="접어 둔 패널"></nav></main>
@@ -3102,7 +3112,9 @@ W.timer=(body,P)=>{
    <div class="blk" data-b="stp"><div class="lb"><span class="sn">현재 단계</span><span class="si"></span></div><div class="mid">--:--</div><div class="bar"><i></i></div></div>
    <div class="row"><button class="sm pri" data-a="go">수업 시작</button><button class="sm" data-a="nx">다음 단계</button><button class="sm ghost" data-a="rs">처음으로</button></div>
    <div class="blk" data-b="q"><div class="lb"><span>빠른 타이머</span></div><div class="mid">05:00</div><div class="row">${[3,5,10,15].map(m=>`<button class="sm" data-q="${m}">${m}분</button>`).join('')}<button class="sm" data-a="qg">시작</button></div></div></div>`;
-  P.actions(`<button class="sm" data-a="set">시간 세팅</button>`,a=>{if(a==='set')timerSetup()});
+  P.actions(`<button class="sm" data-a="set">시간 세팅</button><button class="sm ghost" data-a="mini" title="맨 위 시계 옆에 작게">미니</button>`,a=>{if(a==='set')timerSetup();if(a==='mini')timerMini(true)});
+  $('#tmGo').onclick=()=>{$('[data-a=go]',body).click()};
+  $('#tmBig').onclick=()=>timerMini(false);
   const T=LS.get('lc.timer',{acc:0,start:0,sAcc:0,sStart:0,sCur:-1});
   const save=()=>LS.set('lc.timer',T);
   const fmt=x=>{const n=x<0,a=Math.abs(Math.round(x));const h=Math.floor(a/3600),m=Math.floor(a%3600/60),sec=a%60,p=v=>String(v).padStart(2,'0');return (n?'+':'')+(h?h+':'+p(m):p(m))+':'+p(sec)};
@@ -3120,6 +3132,7 @@ W.timer=(body,P)=>{
     if(sm&&se>=sm&&beeped.s!==st.cur&&T.start){beeped.s=st.cur;beep(880,.35);toast(`${st.cur+1}단계 시간이 끝났어요`);flash('timer')}
     go.textContent=T.start?'멈춤':(T.acc?'이어서':'수업 시작');
     if(q.run){q.left=Math.max(0,q.end-now());if(q.left<=0){q.run=false;beep(660,.5);setTimeout(()=>beep(880,.5),600)}}
+    if(layout.timerMini){const hm=$('#tmini');$('#tmT').textContent=cm?fmt(cm-ce):fmt(ce);hm.classList.toggle('over',!!cm&&ce>cm);const S2=$('#tmS');S2.innerHTML=stp?`${st.cur+1}단계<b>${sm?fmt(sm-se):fmt(se)}</b>`:'';S2.classList.toggle('over',!!sm&&se>sm);$('#tmGo').textContent=T.start?'❚❚':'▶';hm.title=cm?`총 ${st.classMin}분 중 남은 시간`:'지난 시간'}
     el('q').querySelector('.mid').textContent=fmt(q.left);$('[data-a=qg]',body).textContent=q.run?'멈춤':'시작';el('q').classList.toggle('over',q.left<=0);
   }
   body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
@@ -3129,9 +3142,25 @@ W.timer=(body,P)=>{
     if(b.dataset.q){q={total:+b.dataset.q*60,left:+b.dataset.q*60,run:false,end:0}}
     if(a==='qg'){if(q.run){q.run=false}else if(q.left>0){q.run=true;q.end=now()+q.left}}
     paint()});
-  setInterval(()=>{if(!P.el.classList.contains('hid')||q.run||T.start)paint()},500);paint();
+  setInterval(()=>{if(!P.el.classList.contains('hid')||q.run||T.start||layout.timerMini)paint()},500);paint();
   return {update:paint};
 };
+
+function timerMini(on){
+  if(on){
+    const sd=(layout.side||[]).find(x=>x.type==='timer'),fr=layout.free&&layout.free.timer;
+    layout.timerPrev={side:sd?JSON.parse(JSON.stringify(sd)):null,free:fr?JSON.parse(JSON.stringify(fr)):null};
+    layout.side=(layout.side||[]).filter(x=>x.type!=='timer');if(layout.free)delete layout.free.timer;
+    if(popup==='timer')popup=null;layout.timerMini=true;
+  }else{
+    layout.timerMini=false;const pv=layout.timerPrev||{};
+    if(isFree()&&pv.free)layout.free.timer=pv.free;
+    else if(!isFree()&&pv.side&&!layout.side.some(x=>x.type==='timer'))layout.side.push(pv.side);
+    else popup='timer';
+  }
+  document.body.classList.toggle('tmon',!!layout.timerMini);saveLayout();arrange();
+  const t=[...panels.values()].find(p=>p.type==='timer');if(t&&t.w&&t.w.update)t.w.update();
+}
 function timerSetup(){
   const steps=JSON.parse(JSON.stringify(st.steps||[]));
   const c=openDlg(`<h3>타이머 시간 세팅</h3><label>총 수업시간 (분)</label><input id="cm" type="number" min="0" max="600" style="width:120px" value="${st.classMin||''}" placeholder="예: 120"><label>수업 단계별 시간 (분)</label><div class="tset">${steps.length?steps.map((x,i)=>`<span>${i+1}. ${esc(x.title||'(제목 없음)')}</span><input type="number" min="0" max="600" data-i="${i}" value="${x.min||''}" placeholder="분">`).join(''):'<span class="fine">강의 내용에 단계를 먼저 적어 주세요</span><span></span>'}</div><p class="fine" id="ts"></p><div class="acts"><button data-a="even">총 시간을 단계에 똑같이 나누기</button><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);
@@ -3234,7 +3263,7 @@ const MINIH=58;
 function rowFixed(r){return r.length===1&&r[0].mini&&r[0].type==='music'}
 function arrange(){
   const inner=$('#inner'),Wd=inner.clientWidth,Ht=inner.clientHeight;if(!Wd||!panels.has('tv'))return;
-  document.body.classList.toggle('free',isFree());
+  document.body.classList.toggle('free',isFree());document.body.classList.toggle('tmon',!!layout.timerMini&&!TVMODE);
   if(isFree())return arrangeFree(inner,Wd,Ht);
   $$('.split',inner).forEach(x=>x.remove());
   const side=sideList(),tvW=side.length?Math.round(Wd*clamp(layout.split,35,85)/100):Wd;
