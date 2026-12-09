@@ -98,6 +98,17 @@ body.dragging{user-select:none;cursor:grabbing}
 .bezel:fullscreen .screen{border-radius:0}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
+body.tvonly header,body.tvonly #dock,body.tvonly .split,body.tvonly .panel:not(.tv){display:none!important}
+body.tvonly #canvas{position:fixed;inset:0;margin:0;padding:0}
+body.tvonly .panel.tv{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;z-index:999!important}
+body.tvonly .panel.tv .ph{display:none!important}
+body.tvonly .panel.tv .pbox,body.tvonly .panel.tv .pb{height:100%!important;border:0!important;border-radius:0!important;padding:0!important;background:#000!important;box-shadow:none!important}
+body.tvonly #top,body.tvonly #popbg{display:none!important}
+body.tvonly .bezel{border-radius:0;padding:0;background:#000;box-shadow:none}
+body.tvonly .screen{border-radius:0;box-shadow:none}
+body.tvonly .chin{display:none}
+.tvhint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1000;background:rgba(255,255,255,.92);color:#2b2420;padding:10px 18px;border-radius:999px;font-size:15px;cursor:pointer}
+
 .idle{color:#f3ece3;text-align:center;padding:4%;width:100%}
 .idle .t{font-size:clamp(22px,4.2vmin,54px);font-weight:700;line-height:1.15}
 .idle .s{color:#b7aa9b;margin:.6em 0 1.2em;font-size:clamp(13px,2vmin,22px)}
@@ -164,12 +175,14 @@ body.maxi #dock,body.maxi .split{display:none}
 .tbl{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:7px}
 .tbl .tl{font-size:12px;color:var(--muted);margin-bottom:5px}
 .sts{display:flex;flex-wrap:wrap;gap:6px}
-.st{width:44px;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:0;min-height:0}
+.st{min-width:44px;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:0;min-height:0}
 .st .c{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:#fff;border:1.5px dashed var(--accent-2);color:var(--muted)}
 .st.tk .c{background:var(--accent);border:1.5px solid var(--accent);color:#fff}
 .st.hd .c{background:var(--hot);border-color:var(--hot);animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(210,85,63,.25)}}
-.st .nm{font-size:11px;color:var(--ink);max-width:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
+.st.named .c{width:auto;min-width:44px;max-width:96px;padding:0 10px;border-radius:17px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:31px;text-align:center}
+.st.named .nm{color:var(--muted)}
+.st .nm{font-size:11px;color:var(--ink);max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
 
 /* 강의 내용 */
 .steps{list-style:none;margin:0;padding:6px;counter-reset:s}
@@ -239,6 +252,7 @@ body.maxi #dock,body.maxi .split{display:none}
       <div class="mh">이 기기의 역할</div>
       <div class="seg" id="roleSeg"><button data-r="display">송출 화면</button><button data-r="remote">리모컨</button></div>
       <button id="ipadB">아이패드·폰 연결 QR</button>
+      <button id="tvOut">HDMI·TV 송출 창 열기</button>
       <button id="resetL">기본 배치로 되돌리기</button>
     </div>
   </div>
@@ -2586,7 +2600,7 @@ let pin=LS.get('stage.pin','');
 {const q=new URLSearchParams(location.search).get('pin');if(q&&/^\d{4}$/.test(q)){pin=q;LS.set('stage.pin',q);history.replaceState(null,'',location.pathname)}}
 let info={ips:[],port:location.port||80,local:false};
 let st=null, dragging=false;
-let role='display';
+const TVMODE=new URLSearchParams(location.search).has('tv');let role='display';let tvWin=null;
 const TYPES={
   tv:['TV 화면','PPT(PDF)·영상·이미지를 크게 보여 주는 메인 화면'],
   media:['자료함','미리 넣어 둔 자료 목록. 누르면 TV에 나와요'],
@@ -2625,7 +2639,7 @@ const nid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).sli
 const buildSeats=t=>{let no=1;const o=[];t.forEach((n,i)=>{for(let k=0;k<n;k++)o.push({no:no++,table:i+1})});return o};
 function defaultState(){const t=[4,4,4];return {title:'leather class',tables:t,seats:buildSeats(t),msgs:[],cur:0,board:[],media:[],show:null,layout:null,ssid:'',pass:'',
   steps:[{title:'수업 소개',body:'오늘 만들 작품과 진행 순서를 함께 봐요.'},{title:'재료와 도구 확인',body:'테이블 위 재료가 모두 있는지 확인해 주세요.'},{title:'만들기',body:'화면 영상을 보며 한 단계씩 따라 해요.'},{title:'마무리와 정리',body:'완성 작품을 사진으로 남기고 자리를 정리해요.'}]}}
-function persist(){LS.set('lc.state',st)}
+function persist(){if(TVMODE)return;LS.set('lc.state',st)}
 function api(act,b){
   b=b||{};const S=st,seat=no=>S.seats.find(x=>x.no===no);
   switch(act){
@@ -2868,7 +2882,7 @@ W.seats=(body,P)=>{
     const k=JSON.stringify(st.seats);if(k===last)return;last=k;
     const seats=st.seats||[],tk=seats.filter(s=>s.client).length,hd=seats.filter(s=>s.hand);
     bar.innerHTML=`착석 <b>${tk}</b>/${seats.length}${hd.length?` · 손 든 자리 <b style="color:var(--hot)">${hd.map(s=>s.no+'번').join(', ')}</b>`:''}`;
-    tb.innerHTML=(st.tables||[]).map((n,ti)=>`<div class="tbl"><div class="tl">${ti+1}테이블 · ${n}명</div><div class="sts">${seats.filter(s=>s.table===ti+1).map(s=>`<button class="st ${s.client?'tk':''} ${s.hand?'hd':''}" data-no="${s.no}" title="${s.no}번"><span class="c">${s.no}</span><span class="nm">${esc(s.name||'')}</span></button>`).join('')}</div></div>`).join('');
+    tb.innerHTML=(st.tables||[]).map((n,ti)=>`<div class="tbl"><div class="tl">${ti+1}테이블 · ${n}명</div><div class="sts">${seats.filter(s=>s.table===ti+1).map(s=>`<button class="st ${s.client?'tk':''} ${s.hand?'hd':''} ${s.name?'named':''}" data-no="${s.no}" title="${s.no}번${s.name?' · '+esc(s.name):''}"><span class="c">${s.name?esc(s.name):s.no}</span><span class="nm">${s.name?s.no+'번':''}</span></button>`).join('')}</div></div>`).join('');
   }};
 };
 function seatSetup(){
@@ -3034,6 +3048,34 @@ async function loadBuiltins(){
   }
   st.media.sort((a,b)=>(b.builtin?1:0)-(a.builtin?1:0)||0);
 }
+
+/* ---- HDMI·TV 송출 창: TV 화면만 따로 띄우기 ---- */
+function setRole(r){if(role===r)return;role=r;for(const p of panels.values()){const v=p.video&&p.video();if(v){v.muted=role==='remote';if(role==='remote')v.pause()}}}
+async function openTvWindow(){
+  $('#menu').classList.add('hidden');
+  const url=location.href.split('#')[0].split('?')[0]+'?tv=1';
+  let feat='popup,width=1280,height=720';
+  try{if(window.getScreenDetails){const sd=await getScreenDetails();const ext=sd.screens.find(x=>x!==sd.currentScreen)||sd.screens.find(x=>!x.isPrimary);if(ext)feat=`popup,left=${ext.availLeft},top=${ext.availTop},width=${ext.availWidth},height=${ext.availHeight}`}}catch(e){}
+  if(tvWin&&!tvWin.closed){tvWin.focus();return}
+  tvWin=window.open(url,'leatherclass_tv',feat);
+  if(!tvWin){toast('팝업이 막혔어요. 주소창 오른쪽에서 팝업 허용을 눌러 주세요');return}
+  setRole('remote');
+  toast('TV 송출 창을 열었어요. TV 화면으로 옮긴 뒤 한 번 누르면 전체 화면이 돼요');
+}
+setInterval(()=>{if(!TVMODE)setRole(tvWin&&!tvWin.closed?'remote':'display')},1000);
+window.addEventListener('storage',async e=>{
+  if(e.key!=='lc.state'||!e.newValue)return;
+  let ns;try{ns=JSON.parse(e.newValue)}catch(_){return}
+  for(const m of ns.media||[])for(const f of m.files||[])if(!urls[f]){try{const v=await IDB.get('files',f);if(v)urls[f]=URL.createObjectURL(v)}catch(_){}}
+  st=ns;if(TVMODE)await loadBuiltins();updateAll();
+});
+if(TVMODE){
+  document.body.classList.add('tvonly');
+  const h=document.createElement('div');h.className='tvhint';h.textContent='화면을 한 번 누르면 전체 화면이 돼요';document.body.appendChild(h);
+  const goFs=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement)Promise.resolve(f.call(d)).catch(()=>{});h.remove()};
+  document.addEventListener('pointerdown',goFs,{once:true});document.addEventListener('keydown',goFs,{once:true});
+  setTimeout(()=>h.remove(),8000);
+}
 async function boot(){
   st=LS.get('lc.state',null)||defaultState();
   for(const k of ['msgs','board','media','steps','seats','tables'])if(!Array.isArray(st[k]))st[k]=defaultState()[k];
@@ -3049,6 +3091,7 @@ $('#menuB').onclick=e=>{e.stopPropagation();$('#menu').classList.toggle('hidden'
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.menuw'))$('#menu').classList.add('hidden')});
 if(0)$('#ipadB').onclick=()=>{$('#menu').classList.add('hidden');$('#pinchip').click()};
 $('#pinchip').onclick=()=>{const u=studentURL().replace(/\/s$/,'/?pin='+pin);const c=openDlg(`<h3>아이패드·폰으로 강사 화면 열기</h3><p class="fine">같은 와이파이에 연결한 뒤 카메라로 찍으면 PIN 없이 바로 열려요. 이 QR은 수강생에게 보여 주지 마세요.</p><div style="width:min(240px,70vw);margin:10px auto">${qrSvg(u)}</div><p class="fine" style="text-align:center;word-break:break-all">${esc(u.replace(/\?pin=.*/,''))} · PIN ${esc(pin)}</p><div class="acts"><button class="pri" data-x>닫기</button></div>`);c.querySelector('[data-x]').onclick=closeDlg};
+$('#tvOut').onclick=openTvWindow;
 $('#resetL').onclick=()=>{$('#menu').classList.add('hidden');confirmDlg('기본 배치(TV 크게 · 오른쪽에 채팅과 플레이어)로 되돌릴까요?',()=>{layout=JSON.parse(JSON.stringify(DEFAULT));popup=null;saveLayout();arrange()},'되돌리기')};
 $('#fsB').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)Promise.resolve(f.call(d)).catch(()=>{})}};
 $('#ttl').onclick=()=>{if(!st)return;const c=openDlg(`<h3>수업 제목</h3><input id="tt" style="width:100%" maxlength="60" value="${esc(st.title)}"><p class="fine">TV 대기 화면에 크게 보여요.</p><div class="acts"><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);c.querySelector('[data-x]').onclick=closeDlg;c.querySelector('[data-ok]').onclick=()=>{api('title',{title:c.querySelector('#tt').value});closeDlg()}};
