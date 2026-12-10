@@ -363,6 +363,7 @@ body:not(.locked) #gate{display:none}
 <script>
 (function(){
   var H='773570c710828df3579a3a8ebfbeb33d17a3db82c6be36e08532e30192ba8ef3',K='lc.unlock';
+  try{var hm=location.hash.match(/k=([0-9a-f]{64})/);if(hm&&hm[1]===H){sessionStorage.setItem(K,H);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
   try{if(sessionStorage.getItem(K)===H)return}catch(e){}
   document.body.classList.add('locked');
   var inp=document.getElementById('gateI'),dots=document.getElementById('gateD'),err=document.getElementById('gateE');
@@ -2819,7 +2820,7 @@ W.tv=(body,P)=>{
       const doc=await getPdf(file);pageCount[file]=doc.numPages;
       const p=await doc.getPage(clamp(pg,1,doc.numPages));if(my!==renderN)return;
       const v1=p.getViewport({scale:1}),Wd=stage.clientWidth||800,Ht=stage.clientHeight||450;
-      const sc=Math.min(Wd/v1.width,Ht/v1.height),dpr=Math.min(window.devicePixelRatio||1,2);
+      const sc=Math.min(Wd/v1.width,Ht/v1.height);let dpr=Math.min(window.devicePixelRatio||1,2);const px=v1.width*sc*v1.height*sc*dpr*dpr;if(px>4e6)dpr*=Math.sqrt(4e6/px);
       const vp=p.getViewport({scale:sc*dpr});const cv=document.createElement('canvas');
       cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.width=Math.floor(vp.width/dpr)+'px';cv.style.height=Math.floor(vp.height/dpr)+'px';
       await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
@@ -2833,8 +2834,9 @@ W.tv=(body,P)=>{
     else if(m.kind==='video'){ctl.innerHTML=`<button data-a="back10">-10초</button><button data-a="play">재생</button><button data-a="pause">멈춤</button><button data-a="fwd10">+10초</button><button data-a="restart">처음부터</button>`}
     else ctl.innerHTML='';
   }
+  function freeStage(){$$('video',stage).forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}})}
   function render(){
-    const s=show();vid=null;renderN++;
+    const s=show();freeStage();vid=null;renderN++;
     if(s.kind==='media'){
       const m=mediaById(s.id);if(!m){stage.innerHTML='<div class="idle"><div class="s">자료를 찾을 수 없어요</div></div>';nm.textContent='';ctl.innerHTML='';return}
       nm.textContent=m.title;
@@ -3015,15 +3017,15 @@ W.seats=(body,P)=>{
     c.querySelector('[data-a=sv]').onclick=()=>{api('seatSet',{no,name:c.querySelector('#sn').value});closeDlg()};
     c.querySelector('[data-x]').onclick=closeDlg;const h=c.querySelector('[data-a=hd]'),f=c.querySelector('[data-a=fr]');if(h)h.onclick=()=>{api('handDown',{no});closeDlg()};if(f)f.onclick=()=>{api('seatFree',{no});closeDlg()};
   });
-  const fitTables=()=>{const avail=tb.clientWidth-20;$$('.tview',tb).forEach(v=>{const w=parseFloat(v.style.width)||0;v.style.zoom=w>avail&&avail>60?(avail/w).toFixed(3):''})};
-  new ResizeObserver(fitTables).observe(tb);
+  let lastAvail=0,ftRaf=0;const fitTables=(force)=>{const avail=tb.clientWidth-20;if(force!==true&&Math.abs(avail-lastAvail)<24)return;lastAvail=avail;$$('.tview',tb).forEach(v=>{const w=parseFloat(v.style.width)||0;const z=w>avail&&avail>60?(avail/w).toFixed(2):'';if(v.style.zoom!==z)v.style.zoom=z})};
+  new ResizeObserver(()=>{if(ftRaf)return;ftRaf=requestAnimationFrame(()=>{ftRaf=0;fitTables()})}).observe(tb);
   let last='';
   return {update(){
     const k=JSON.stringify(st.seats)+JSON.stringify(st.tshape||[]);if(k===last)return;last=k;
     const seats=st.seats||[],tk=seats.filter(s=>s.client).length,hd=seats.filter(s=>s.hand);
     bar.innerHTML=`착석 <b>${tk}</b>/${seats.length}${hd.length?` · 손 든 자리 <b style="color:var(--hot)">${hd.map(s=>s.no+'번').join(', ')}</b>`:''}`;
     tb.innerHTML=(st.tables||[]).map((n,ti)=>tableHTML(ti,seats.filter(s=>s.table===ti+1),(st.tshape||[])[ti]||'rect')).join('');
-    fitTables();
+    fitTables(true);
   }};
 };
 function seatBtn(s,x,y){return `<button class="st ${s.client?'tk':''} ${s.hand?'hd':''} ${s.name?'named':''}" data-no="${s.no}" title="${s.no}번${s.name?' · '+esc(s.name):''}" style="left:${x}px;top:${y}px"><span class="c">${s.name?esc(s.name):s.no}</span><span class="nm">${s.name?s.no+'번':''}</span></button>`}
@@ -3333,7 +3335,7 @@ function dragH(e,i){const r=$('#inner').getBoundingClientRect(),rows=sideRows(si
   let top=0;for(let k=0;k<i-1;k++)top+=rowFixed(rows[k])?MINIH:avail*(rows[k][0].h||1)/tot;
   const a=rows[i-1][0],b=rows[i][0],pair=(a.h||1)+(b.h||1),span=avail*pair/tot;
   drag(e,ev=>{const f=clamp((ev.clientY-r.top-top)/span,.15,.85);a.h=pair*f;b.h=pair*(1-f);arrange()})}
-new ResizeObserver(()=>arrange()).observe($('#inner'));
+let arrRaf=0;new ResizeObserver(()=>{if(arrRaf)return;arrRaf=requestAnimationFrame(()=>{arrRaf=0;if(!dragging)arrange()})}).observe($('#inner'));
 let lastSentLayout='';
 function saveLayout(){LS.set('lc.layout',layout);lastSentLayout=JSON.stringify(layout);if(st)api('layout',{raw:layout}).catch(()=>{})}
 function applyLayout(){buildPanels();arrange();if(st)updateAll()}
@@ -3375,18 +3377,20 @@ async function loadBuiltins(){
 
 /* ---- HDMI·TV 송출 창: TV 화면만 따로 띄우기 ---- */
 function setRole(r){if(role===r)return;role=r;for(const p of panels.values()){const v=p.video&&p.video();if(v){v.muted=role==='remote';if(role==='remote')v.pause()}}}
+let tvBeat=0;
 async function openTvWindow(){
   $('#menu').classList.add('hidden');
-  const url=location.href.split('#')[0].split('?')[0]+'?tv=1';
+  if(Date.now()-tvBeat<3000){toast('TV 송출 창이 이미 열려 있어요');return}
+  let k='';try{k=sessionStorage.getItem('lc.unlock')||''}catch(e){}
+  const url=location.href.split('#')[0].split('?')[0]+'?tv=1'+(k?'#k='+k:'');
   let feat='popup,width=1280,height=720';
   try{if(window.getScreenDetails){const sd=await getScreenDetails();const ext=sd.screens.find(x=>x!==sd.currentScreen)||sd.screens.find(x=>!x.isPrimary);if(ext)feat=`popup,left=${ext.availLeft},top=${ext.availTop},width=${ext.availWidth},height=${ext.availHeight}`}}catch(e){}
-  if(tvWin&&!tvWin.closed){tvWin.focus();return}
-  tvWin=window.open(url,'leatherclass_tv',feat);
-  if(!tvWin){toast('팝업이 막혔어요. 주소창 오른쪽에서 팝업 허용을 눌러 주세요');return}
-  setRole('remote');
+  /* noopener: TV 창을 따로 돌게 해서 한쪽이 무거워도 다른 쪽이 멈추지 않게 해요 */
+  window.open(url,'_blank',feat+',noopener');
   toast('TV 송출 창을 열었어요. TV 화면으로 옮긴 뒤 한 번 누르면 전체 화면이 돼요');
+  setTimeout(()=>{if(Date.now()-tvBeat>3000)toast('TV 창이 안 보이면 주소창 오른쪽에서 팝업 허용을 눌러 주세요')},3500);
 }
-setInterval(()=>{if(!TVMODE)setRole(tvWin&&!tvWin.closed?'remote':'display')},1000);
+setInterval(()=>{if(TVMODE){if(RC)RC.postMessage({t:'hb'})}else setRole(Date.now()-tvBeat<3000?'remote':'display')},1000);
 window.addEventListener('storage',async e=>{
   if(e.key!=='lc.state'||!e.newValue)return;
   let ns;try{ns=JSON.parse(e.newValue)}catch(_){return}
@@ -3459,7 +3463,7 @@ function remoteKey(k,shift){
   }
   gotoMedia(d);
 }
-if(RC&&!TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='key')remoteKey(x.k,x.shift)};
+if(RC&&!TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='key')remoteKey(x.k,x.shift);if(x.t==='hb'){const was=Date.now()-tvBeat<3000;tvBeat=Date.now();if(!was)setRole('remote')}};
 const RKEYS=new Set([...NEXT,...PREV,' ','b','B','.','w','W','F5']);
 document.addEventListener('keydown',e=>{
   if(TVMODE){
