@@ -104,7 +104,8 @@ body.dragging{user-select:none;cursor:grabbing}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
 .sfb{flex-basis:100%;display:flex;justify-content:center}
-.sfb span{display:block;text-align:center;font-weight:700;letter-spacing:.08em;border-radius:10px;padding:6px 18px}
+.sfb span{display:flex;align-items:center;justify-content:center;gap:.45em;text-align:center;font-weight:700;letter-spacing:.08em;border-radius:10px;padding:6px 18px}
+.sfb .tch{width:1.35em;height:1.35em;fill:currentColor;flex:none}
 .sfb.front span{width:min(70%,560px);background:var(--accent);color:#fff;font-size:calc(14px*var(--iz,1));padding:calc(5px*var(--iz,1)) 18px;box-shadow:0 3px 8px -4px rgba(43,36,32,.5)}
 .sfb.back span{width:min(70%,560px);border:1.5px dashed var(--accent-2);color:var(--muted);font-size:calc(13px*var(--iz,1));padding:calc(3px*var(--iz,1)) 18px}
 .tvseats .sfb.front span{font-size:calc(17px*var(--iz,1))}
@@ -3123,9 +3124,9 @@ W.seats=(body,P)=>{
   }};
 };
 function seatMapHTML(){const seats=(st&&st.seats)||[],bottom=st&&st.front==='bottom';
-  const F=`<div class="sfb front"><span>▲ 앞 · 강의하는 곳</span></div>`,B=`<div class="sfb back"><span>뒤</span></div>`;
+  const F=`<div class="sfb front"><span><svg class="tch" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5z"/></svg>선생님</span></div>`,B=`<div class="sfb back"><span>뒤</span></div>`;
   const T=(st.tables||[]).map((n,ti)=>tableHTML(ti,seats.filter(x=>x.table===ti+1),(st.tshape||[])[ti]||'rect')).join('');
-  return bottom?B+T+F.replace('▲','▼'):F+T+B}
+  return bottom?B+T+F:F+T+B}
 function visH(tb){let top=1e9,bot=-1e9;for(const x of tb.children){const r=x.getBoundingClientRect();if(r.top<top)top=r.top;if(r.bottom>bot)bot=r.bottom}return bot>top?bot-top:0}
 function seatBtn(s,x,y){return `<button class="st ${s.client?'tk':''} ${s.hand?'hd':''} ${s.name?'named':''}" data-no="${s.no}" title="${s.no}번${s.name?' · '+esc(s.name):''}" style="left:${x}px;top:${y}px"><span class="c">${s.name?esc(s.name):s.no}</span><span class="nm">${s.name?s.no+'번':''}</span></button>`}
 function tableHTML(ti,ss,shape){
