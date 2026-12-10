@@ -24,7 +24,13 @@ textarea{resize:vertical;width:100%}
 .hidden{display:none!important}
 
 /* 상단 바 */
-#top{height:58px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line);background:#fff}
+#top{min-height:58px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:8px 20px;border-bottom:1px solid var(--line);background:#fff}
+#top>*{flex:none}
+#top>.sp{flex:1 1 0;min-width:0}
+#top button{white-space:nowrap}
+#top>#ttl{flex:0 1 auto;min-width:5em}
+.minis{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.minis>*{flex:none;margin-left:0!important}
 #ttl{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw;border:0;background:none;padding:4px 6px;min-height:0}
 #conn,#addr,#pinchip,#roleSeg,#ipadB,.menu .mh{display:none!important}
 #conn{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
@@ -40,7 +46,7 @@ button.chip{min-height:0;cursor:pointer}
 .menu .seg button{flex:1}
 
 /* 캔버스 */
-#canvas{position:absolute;top:58px;left:0;right:0;bottom:0;padding:16px 20px 0;display:flex;flex-direction:column}
+#canvas{position:absolute;top:var(--toph,58px);left:0;right:0;bottom:0;padding:16px 20px 0;display:flex;flex-direction:column}
 #inner{position:relative;flex:1}
 .panel.hid{display:none}
 .panel.pop{z-index:60}
@@ -212,12 +218,14 @@ body.free .panel.fr.music.mini .mbar{display:flex!important}
 .bmini{display:none;margin-left:6px;align-items:center;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px}
 body.bmon .bmini{display:flex}
 .bmini form{display:flex;gap:4px;align-items:center;margin:0}
-.bmini input{width:min(260px,22vw);min-height:30px;padding:3px 8px;font-size:14px}
+.bmini input{width:170px;min-height:30px;padding:3px 8px;font-size:14px}
 .bmini button{min-height:30px;padding:2px 9px;font-size:13px;white-space:nowrap}
 body.tvonly .bmini{display:none!important}
 .mmini{display:none;margin-left:6px}
 body.mmon .mmini{display:block}
-.mmini .mbar{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 6px 0 10px;gap:5px;max-width:340px;min-width:240px}
+.mmini .mbar{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 6px 0 10px;gap:5px;width:auto}
+.mmini .mbar .tt{flex:0 1 auto;max-width:130px}
+.mmini .mbar .tt small{display:none}
 .mmini .mbar .tt{font-size:13px}
 .mmini .mbar button{min-height:30px;padding:2px 8px}
 .mmini .mbar button.pp{width:38px}
@@ -225,13 +233,16 @@ body.tvonly .mmini{display:none!important}
 .tmini{display:none;margin-left:6px;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px;white-space:nowrap}
 body.tmon .tmini{display:flex}
 .tmini .tv1{font:700 20px/1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums}
-.tmini .tv2{font:600 13px/1.1 system-ui,sans-serif;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.tmini .tv2{font:600 13px/1.1 system-ui,sans-serif;color:var(--muted);white-space:nowrap;flex:none}
+.tmini .tv1{flex:none;margin-right:4px}
+.tmini>*{flex:none}
 .tmini .tv2 b{font:700 15px/1 "SF Mono","Consolas","Menlo",monospace;color:var(--ink);margin-left:4px}
 .tmini.over .tv1,.tmini .tv2.over b{color:var(--hot)}
 .tmini button{min-height:30px;padding:2px 9px;font-size:13px}
 .tmini .ic{font-size:14px}
 body.tvonly .tmini{display:none!important}
-.clock{margin-left:6px;font:700 22px/1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap;display:flex;align-items:baseline;gap:8px}
+.clock{display:none!important;margin-left:6px;font:700 22px/1 "SF Mono","Consolas","Menlo",monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap;display:flex;align-items:baseline;gap:8px}
+.clock>*{flex:none}
 .clock small{font:600 12px/1 system-ui,sans-serif;letter-spacing:0;color:var(--muted)}
 .clock .col{animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:.25}}
@@ -495,10 +506,12 @@ body:not(.locked) #gate{display:none}
   </div>
   <button id="rfB" title="화면 전체 새로고침 (TV 송출 창도 함께)">↻ 새로고침</button>
   <button id="fsB" title="전체 화면">전체 화면</button>
+  <div class="minis">
   <div class="bmini" id="bmini" title="게시판 (미니): 글을 쓰고 TV에 띄워요"><span class="ic">📝</span><form id="bmF" autocomplete="off"><input id="bmI" maxlength="1000" placeholder="TV에 띄울 글"><button class="pri">TV에 띄우기</button></form><button class="ghost" id="bmBig" title="게시판 크게 보기">크게</button></div>
   <div class="mmini" id="mmini" title="뮤직플레이어 (미니)"></div>
   <div class="tmini" id="tmini" title="타이머 (미니)"><span class="ic">⏱</span><span class="tv1" id="tmT">--:--</span><span class="tv2" id="tmS"></span><button id="tmGo" title="수업 시작/멈춤">▶</button><button class="ghost" id="tmBig" title="타이머 크게 보기">크게</button></div>
   <div class="clock" id="clock" title="현재 시각"><small id="clkD"></small><span id="clkT">--:--</span></div>
+  </div>
 </header>
 <main id="canvas"><div id="inner"><div id="popbg"></div></div><nav id="dock" aria-label="접어 둔 패널"></nav></main>
 <div id="dlg" class="dlg hidden"><div class="card" id="card"></div></div>
@@ -3599,7 +3612,7 @@ function dragH(e,i){const r=$('#inner').getBoundingClientRect(),rows=sideRows(si
   let top=0;for(let k=0;k<i-1;k++)top+=rowFixed(rows[k])?MINIH:avail*(rows[k][0].h||1)/tot;
   const a=rows[i-1][0],b=rows[i][0],pair=(a.h||1)+(b.h||1),span=avail*pair/tot;
   drag(e,ev=>{const f=clamp((ev.clientY-r.top-top)/span,.15,.85);a.h=pair*f;b.h=pair*(1-f);arrange()})}
-let arrRaf=0;new ResizeObserver(()=>{if(arrRaf)return;arrRaf=requestAnimationFrame(()=>{arrRaf=0;if(!dragging)arrange()})}).observe($('#inner'));
+let arrRaf=0;const arrRO=new ResizeObserver(()=>{if(arrRaf)return;arrRaf=requestAnimationFrame(()=>{arrRaf=0;if(!dragging)arrange()})});arrRO.observe($('#inner'));arrRO.observe($('#top'));
 let lastSentLayout='';
 function saveLayout(){LS.set('lc.layout',layout);lastSentLayout=JSON.stringify(layout);if(st)api('layout',{raw:layout}).catch(()=>{})}
 function applyLayout(){buildPanels();arrange();if(st)updateAll()}
