@@ -109,6 +109,12 @@ body.dragging{user-select:none;cursor:grabbing}
 .bezel:fullscreen .screen{border-radius:0}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
+.hbtn{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid var(--accent-2);background:#fff;color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.hbtn:hover{background:var(--paper)}
+body.tvonly .hbtn{display:none}
+.offp{height:10px;border-radius:99px;background:var(--beige);overflow:hidden;margin:10px 0 6px}
+.offp i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+
 .panel.side .ph{cursor:grab}
 .panel.side.reord{z-index:80;opacity:.85;transition:none}
 .panel.side.reord .pbox{box-shadow:0 18px 40px -16px rgba(43,36,32,.5);outline:2px dashed var(--accent);outline-offset:-2px}
@@ -501,9 +507,11 @@ body:not(.locked) #gate{display:none}
       <button id="freeB">자유 배치로 바꾸기 (원하는 곳에 두기)</button>
       <button id="lockAll">모든 패널 지금 자리에 고정</button>
       <button id="tvOut">HDMI·TV 송출 창 열기</button>
+      <button id="offB">오프라인 버전 받기 (인터넷 없이 쓰기)</button>
       <button id="resetL">기본 배치로 되돌리기</button>
     </div>
   </div>
+  <a id="manB" class="hbtn" href="manual/leatherclass-manual.pdf" download="leather class 사용 매뉴얼.pdf" title="사용 매뉴얼 PDF 받기">📘 매뉴얼 다운받기</a>
   <button id="rfB" title="화면 전체 새로고침 (TV 송출 창도 함께)">↻ 새로고침</button>
   <button id="fsB" title="전체 화면">전체 화면</button>
   <div class="minis">
@@ -3076,7 +3084,7 @@ async function upload(files,deck,title){
 
 W.music=(body,P)=>{
   /* 가벼운 내장 뮤직플레이어: 요피의 전시음악플레이리스트 39곡 (곡 파일은 musicplayer 저장소에서 바로 재생) */
-  const BASE='https://pina-web.github.io/musicplayer/music/',p2=n=>String(n).padStart(2,'0');
+  const BASE=location.protocol==='file:'?'music/':'https://pina-web.github.io/musicplayer/music/',p2=n=>String(n).padStart(2,'0');
   const TR=[...Array.from({length:33},(_,i)=>({id:'p'+(i+1),g:'piano',t:'피아노곡 '+(i+1),a:'요피의 전시음악플레이리스트',u:BASE+'piano-'+p2(i+1)+'.mp3'})),
             ...Array.from({length:6},(_,i)=>({id:'b'+(i+1),g:'ballad',t:'편안한 피아노 발라드 '+(i+1),a:'pinocchia',u:BASE+'ballad-'+p2(i+1)+'.mp3'}))];
   /* 분위기: 곡을 분석(빠르기·음의 밝기·장조/단조)해 처음 나눠 둔 값이에요. '분위기 고치기'로 바꿀 수 있어요 */
@@ -3400,6 +3408,33 @@ function refreshPanel(t){
   updateAll();flash(t);toast(`${TYPES[t][0]}을(를) 새로고침했어요`);
 }
 function refreshAll(){try{if(RC)RC.postMessage({t:'reload'})}catch(e){}setTimeout(()=>location.reload(),150)}
+
+/* ---------- 오프라인 버전 받기: 필요한 파일을 모두 모아 압축 파일 하나로 내려받아요 ---------- */
+function loadScript(src){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function buildOffline(){
+  $('#menu').classList.add('hidden');
+  if(location.protocol==='file:'){toast('지금 열려 있는 것이 오프라인 버전이에요');return}
+  const MB='https://pina-web.github.io/musicplayer/music/',p2=n=>String(n).padStart(2,'0');
+  const files=[['index.html',location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,'')+'index.html'],['videos/chisel.mp4','videos/chisel.mp4'],['videos/punch.mp4','videos/punch.mp4'],['lib/pdf.min.js','lib/pdf.min.js'],['lib/pdf.worker.min.js','lib/pdf.worker.min.js'],['lib/jszip.min.js','lib/jszip.min.js'],['manual/leatherclass-manual.pdf','manual/leatherclass-manual.pdf']];
+  for(let i=1;i<=33;i++)files.push(['music/piano-'+p2(i)+'.mp3',MB+'piano-'+p2(i)+'.mp3']);
+  for(let i=1;i<=6;i++)files.push(['music/ballad-'+p2(i)+'.mp3',MB+'ballad-'+p2(i)+'.mp3']);
+  let stop=false;
+  const c=openDlg(`<h3>오프라인 버전 받기</h3><p>수업 화면, 기본 영상, PDF 보기 도구, 음악 39곡, 매뉴얼을 압축 파일 하나(약 120MB)로 모아서 내려받아요. 인터넷이 빠른 곳에서 받아 주세요.</p><div class="offp"><i id="offBar"></i></div><p class="fine" id="offTx">준비 중…</p><div class="acts"><button data-x>취소</button></div>`);
+  c.querySelector('[data-x]').onclick=()=>{stop=true;closeDlg()};
+  const bar=c.querySelector('#offBar'),tx=c.querySelector('#offTx');
+  try{
+    if(!window.JSZip)await loadScript('lib/jszip.min.js');
+    const zip=new JSZip(),root=zip.folder('leatherclass-offline');
+    for(let i=0;i<files.length;i++){if(stop)return;const [name,url]=files[i];tx.textContent=`파일 모으는 중 ${i+1} / ${files.length} · ${name}`;bar.style.width=Math.round(i/files.length*85)+'%';
+      const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(name);root.file(name,await r.blob(),{binary:true})}
+    root.file('읽어주세요.txt','leather class 오프라인 버전\r\n\r\n1. 압축을 풀어 주세요. (폴더 안의 파일과 폴더를 그대로 두세요)\r\n2. index.html 을 크롬(Chrome)이나 엣지(Edge)로 여세요.\r\n3. 비밀번호를 누르면 시작돼요.\r\n\r\n- videos, lib, music 폴더가 index.html 옆에 있어야 영상, PDF, 음악이 나와요.\r\n- 인터넷 없이도 수업 화면, 자료, TV 송출 창, 음악이 모두 돼요.\r\n- 넣은 자료와 설정은 이 컴퓨터의 이 브라우저에만 저장돼요.\r\n');
+    tx.textContent='압축 파일 만드는 중…';
+    const blob=await zip.generateAsync({type:'blob',compression:'STORE'},m=>{bar.style.width=(85+m.percent*.15).toFixed(0)+'%'});
+    if(stop)return;bar.style.width='100%';
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='leatherclass-offline.zip';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);
+    tx.innerHTML='다 됐어요! <b>leatherclass-offline.zip</b> 파일이 내려받아졌어요. 압축을 풀고 <b>index.html</b>을 크롬으로 여세요.';c.querySelector('[data-x]').textContent='닫기';
+  }catch(err){tx.textContent='파일을 받지 못했어요 ('+(err&&err.message||'')+'). 인터넷 연결을 확인하고 다시 눌러 주세요.'}
+}
 function boardMini(on){
   if(on){const sd=(layout.side||[]).find(x=>x.type==='board'),fr=layout.free&&layout.free.board;
     layout.boardPrev={side:sd?{...sd}:null,free:fr?{...fr}:null};
@@ -3706,6 +3741,7 @@ if(0)$('#ipadB').onclick=()=>{$('#menu').classList.add('hidden');$('#pinchip').c
 $('#pinchip').onclick=()=>{const u=studentURL().replace(/\/s$/,'/?pin='+pin);const c=openDlg(`<h3>아이패드·폰으로 강사 화면 열기</h3><p class="fine">같은 와이파이에 연결한 뒤 카메라로 찍으면 PIN 없이 바로 열려요. 이 QR은 수강생에게 보여 주지 마세요.</p><div style="width:min(240px,70vw);margin:10px auto">${qrSvg(u)}</div><p class="fine" style="text-align:center;word-break:break-all">${esc(u.replace(/\?pin=.*/,''))} · PIN ${esc(pin)}</p><div class="acts"><button class="pri" data-x>닫기</button></div>`);c.querySelector('[data-x]').onclick=closeDlg};
 $('#tvOut').onclick=openTvWindow;
 $('#rfB').onclick=refreshAll;
+$('#offB').onclick=buildOffline;
 $('#freeB').onclick=()=>{$('#menu').classList.add('hidden');if(layout.mode==='free'){layout.mode='auto';saveLayout();arrange();toast('자동 정렬로 돌아왔어요')}else{toFree();toast('자유 배치예요. 패널 위 ⠿를 끌어 옮기고, 오른쪽 아래 모서리로 크기를 바꿔요')}freeMenuPaint()};
 $('#lockAll').onclick=()=>{$('#menu').classList.add('hidden');if(!layout.free)return;const all=Object.values(layout.free).every(f=>f.lock);for(const f of Object.values(layout.free))f.lock=!all;saveLayout();arrange();toast(all?'고정을 모두 풀었어요':'모든 패널을 지금 자리에 고정했어요');freeMenuPaint()};
 $('#menuB').addEventListener('click',freeMenuPaint);
