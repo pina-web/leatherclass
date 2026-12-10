@@ -3527,18 +3527,23 @@ async function loadBuiltins(){
 
 /* ---- HDMI·TV 송출 창: TV 화면만 따로 띄우기 ---- */
 function setRole(r){if(role===r)return;role=r;for(const p of panels.values()){const v=p.video&&p.video();if(v){v.muted=role==='remote';if(role==='remote')v.pause()}}}
-let tvBeat=0;
-async function openTvWindow(){
+let tvBeat=0,tvExt=null;
+function extScreen(sd){return sd.screens.find(x=>x!==sd.currentScreen&&!x.isPrimary)||sd.screens.find(x=>x!==sd.currentScreen)||null}
+(async()=>{try{if(TVMODE||!window.getScreenDetails||!navigator.permissions)return;const p=await navigator.permissions.query({name:'window-management'});if(p.state==='granted'){tvExt=extScreen(await getScreenDetails())}}catch(e){}})();
+function openTvWindow(){
   $('#menu').classList.add('hidden');
   if(Date.now()-tvBeat<3000){toast('TV 송출 창이 이미 열려 있어요');return}
   let k='';try{k=sessionStorage.getItem('lc.unlock')||''}catch(e){}
   const url=location.href.split('#')[0].split('?')[0]+'?tv=1'+(k?'#k='+k:'');
-  let feat='popup,width=1280,height=720';
-  try{if(window.getScreenDetails){const sd=await getScreenDetails();const ext=sd.screens.find(x=>x!==sd.currentScreen)||sd.screens.find(x=>!x.isPrimary);if(ext)feat=`popup,left=${ext.availLeft},top=${ext.availTop},width=${ext.availWidth},height=${ext.availHeight}`}}catch(e){}
-  /* noopener: TV 창을 따로 돌게 해서 한쪽이 무거워도 다른 쪽이 멈추지 않게 해요 */
-  window.open(url,'_blank',feat+',noopener');
+  const e=tvExt,feat=e?`popup,left=${e.availLeft},top=${e.availTop},width=${e.availWidth},height=${e.availHeight}`:'popup,width=1280,height=720';
+  /* 누르자마자 바로 열어야 브라우저가 팝업을 막지 않아요 */
+  let w=null;try{w=window.open(url,'leatherclass_tv',feat)}catch(err){}
+  if(!w){
+    const c=openDlg(`<h3>TV 송출 창 열기</h3><p>브라우저가 새 창을 막았어요. 아래 버튼을 누르면 TV 화면이 새 창(탭)으로 열려요.<br><span class="fine">다음부터 바로 열리게 하려면 주소창 오른쪽의 팝업 차단 아이콘을 눌러 '항상 허용'을 골라 주세요.</span></p><div class="acts"><button data-x>닫기</button><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener" id="tvLink" style="text-decoration:none;display:inline-flex;align-items:center;padding:8px 16px;border-radius:10px;background:var(--accent);color:#fff">TV 화면 열기</a></div>`);
+    c.querySelector('[data-x]').onclick=closeDlg;c.querySelector('#tvLink').addEventListener('click',()=>setTimeout(closeDlg,100));return}
   toast('TV 송출 창을 열었어요. TV 화면으로 옮긴 뒤 한 번 누르면 전체 화면이 돼요');
-  setTimeout(()=>{if(Date.now()-tvBeat>3000)toast('TV 창이 안 보이면 주소창 오른쪽에서 팝업 허용을 눌러 주세요')},3500);
+  /* 처음 한 번: 화면 정보 권한을 받아 두면 TV 쪽으로 창을 옮겨 줘요 */
+  if(!e&&window.getScreenDetails){getScreenDetails().then(sd=>{tvExt=extScreen(sd);if(tvExt&&w&&!w.closed){try{w.moveTo(tvExt.availLeft,tvExt.availTop);w.resizeTo(tvExt.availWidth,tvExt.availHeight)}catch(err){}}}).catch(()=>{})}
 }
 setInterval(()=>{if(TVMODE){if(RC)RC.postMessage({t:'hb'})}else setRole(Date.now()-tvBeat<3000?'remote':'display')},1000);
 window.addEventListener('storage',async e=>{
