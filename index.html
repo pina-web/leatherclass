@@ -103,6 +103,11 @@ body.dragging{user-select:none;cursor:grabbing}
 .bezel:fullscreen .screen{border-radius:0}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
+.panel.side .ph{cursor:grab}
+.panel.side.reord{z-index:80;opacity:.85;transition:none}
+.panel.side.reord .pbox{box-shadow:0 18px 40px -16px rgba(43,36,32,.5);outline:2px dashed var(--accent);outline-offset:-2px}
+#reordGuide{position:absolute;height:4px;border-radius:4px;background:var(--accent);z-index:79;display:none;pointer-events:none}
+
 .lp-list li .lt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lp-list li .mt{flex:none;font-size:11px;border-radius:99px;padding:1px 8px;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
 .lp-list li .mt.m-calm{background:#eef3f6;color:#4a6476;border-color:#d6e1e8}
@@ -3461,7 +3466,7 @@ function makePanel(type){
     if(b.dataset.f==='hide'){if(type==='tv'){toast('TV 화면은 숨길 수 없어요');return}delete layout.free[type]}
     saveLayout();arrange()});
   fz.addEventListener('pointerdown',e=>freeResize(e,type));
-  el.querySelector('.ph').addEventListener('pointerdown',e=>{if(!isFree()||e.target.closest('button,input,select'))return;freeMove(e,type)});
+  el.querySelector('.ph').addEventListener('pointerdown',e=>{if(e.target.closest('button,input,select'))return;if(isFree()){freeMove(e,type);return}if(el.classList.contains('side'))sideReorder(e,type)});
   el.querySelector('.mbar')&&el.querySelector('.mbar').addEventListener('pointerdown',e=>{if(!isFree()||e.target.closest('button'))return;freeMove(e,type)});
   el.addEventListener('pointerdown',()=>{if(isFree())freeFront(type)},true);
   $('#inner').appendChild(el);
@@ -3529,6 +3534,26 @@ function toFree(){
   layout.free=nf;layout.mode='free';popup=null;saveLayout();arrange();
 }
 function freeMenuPaint(){const b=$('#freeB'),l=$('#lockAll');if(!b)return;b.textContent=layout.mode==='free'?'자동 정렬로 바꾸기':'자유 배치로 바꾸기 (원하는 곳에 두기)';l.style.display=layout.mode==='free'?'':'none';const all=layout.free&&Object.values(layout.free).every(f=>f.lock);l.textContent=all?'모든 패널 고정 풀기':'모든 패널 지금 자리에 고정'}
+
+/* ---------- 오른쪽 패널 순서 바꾸기: 제목줄을 잡고 위아래로 끌어요 ---------- */
+function sideReorder(e,type){
+  const p=panels.get(type),sy=e.clientY;let on=false,idx=-1;const inner=$('#inner'),ir=inner.getBoundingClientRect();
+  let guide=$('#reordGuide');if(!guide){guide=document.createElement('div');guide.id='reordGuide';inner.appendChild(guide)}
+  const rows=sideRows(sideList()).filter(r=>!r.some(x=>x.type===type));
+  const mv=ev=>{if(!on){if(Math.abs(ev.clientY-sy)<6)return;on=true;p.el.classList.add('reord');document.body.classList.add('dragging')}
+    p.el.style.transform=`translateY(${ev.clientY-sy}px)`;
+    idx=rows.length;for(let i=0;i<rows.length;i++){const r=panels.get(rows[i][0].type).el.getBoundingClientRect();if(ev.clientY<r.top+r.height/2){idx=i;break}}
+    let gy;if(!rows.length)gy=0;else if(idx<rows.length)gy=panels.get(rows[idx][0].type).el.getBoundingClientRect().top-ir.top-4;else{const r=panels.get(rows[rows.length-1][0].type).el.getBoundingClientRect();gy=r.bottom-ir.top+2}
+    const sx=parseFloat(p.el.style.left)||0;Object.assign(guide.style,{display:'block',left:(sx+16)+'px',width:(parseFloat(p.el.style.width)-16)+'px',top:gy+'px'})};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);guide.style.display='none';p.el.style.transform='';p.el.classList.remove('reord');document.body.classList.remove('dragging');
+    if(!on||idx<0)return;
+    const all=layout.side,me=all.find(x=>x.type===type);if(!me)return;
+    const pos=all.indexOf(me),nx=all[pos+1];if(nx&&nx.pair&&!me.pair)nx.pair=false;
+    all.splice(pos,1);me.pair=false;
+    let at=idx<rows.length?all.indexOf(rows[idx][0]):all.length;if(at<0)at=all.length;
+    all.splice(at,0,me);saveLayout();arrange();flash(type)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+}
 function sideRows(side){const rows=[];for(const x of side){if(x.pair&&rows.length&&rows[rows.length-1].length<2&&!x.mini&&!rows[rows.length-1][0].mini)rows[rows.length-1].push(x);else rows.push([x])}return rows}
 const MINIH=58;
 function rowFixed(r){return r.length===1&&r[0].mini&&r[0].type==='music'}
