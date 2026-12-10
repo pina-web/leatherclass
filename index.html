@@ -103,6 +103,16 @@ body.dragging{user-select:none;cursor:grabbing}
 .bezel:fullscreen .screen{border-radius:0}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
+.steps li .att{cursor:pointer}
+.steps li .att b{font-size:10px;margin-left:4px;background:var(--accent);color:#fff;border-radius:99px;padding:0 6px}
+.steps li .att:hover{background:var(--accent);color:#fff}
+.steps li.dz{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--beige)}
+.steps li.dt{box-shadow:inset 0 3px 0 var(--accent)}
+.steps li.db{box-shadow:inset 0 -3px 0 var(--accent)}
+.steps.dend{box-shadow:inset 0 -3px 0 var(--accent)}
+body.mdrag .panel.lesson .pbox{outline:2px dashed var(--accent-2);outline-offset:-2px}
+.mlist li[draggable=true]{cursor:grab}
+
 .tvshare{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;gap:5%;padding:5%;color:var(--ink)}
 .tvshare .q{flex:none;width:min(62vmin,48%);aspect-ratio:1;background:#fff;border:2px solid var(--line);border-radius:16px;padding:1.5%}
 .tvshare .q svg{width:100%;height:100%;display:block}
@@ -2963,7 +2973,9 @@ W.media=(body,P)=>{
     if(b&&(b.dataset.a==='up'||b.dataset.a==='dn')){const ids=st.media.map(x=>x.id),i=ids.indexOf(id),j=i+(b.dataset.a==='up'?-1:1);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];api('mediaOrder',{ids});return}
     setShow(m.kind==='video'?{kind:'media',id,page:1,cmd:'play'}:{kind:'media',id,page:1});
   });
-  body.addEventListener('dragover',e=>{e.preventDefault();body.classList.add('drop')});
+  ul.addEventListener('dragstart',e=>{const li=e.target.closest('li[data-id]');if(!li)return;e.dataTransfer.setData('text/x-lc-media',li.dataset.id);e.dataTransfer.setData('text/plain',mediaById(li.dataset.id)?.title||'');e.dataTransfer.effectAllowed='copy';document.body.classList.add('mdrag')});
+  ul.addEventListener('dragend',()=>{document.body.classList.remove('mdrag');$$('.steps .dz,.steps .dt,.steps .db').forEach(x=>x.classList.remove('dz','dt','db'))});
+  body.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('text/x-lc-media'))return;e.preventDefault();body.classList.add('drop')});
   body.addEventListener('dragleave',()=>body.classList.remove('drop'));
   body.addEventListener('drop',e=>{e.preventDefault();body.classList.remove('drop');handleFiles([...e.dataTransfer.files])});
   const label={pdf:'PDF',video:'영상',image:'이미지',deck:'슬라이드'};
@@ -2971,7 +2983,7 @@ W.media=(body,P)=>{
   return {update(){
     const s=show(),cur=s.kind==='media'?s.id:'';
     const k=JSON.stringify(st.media)+cur;if(k===last)return;last=k;
-    ul.innerHTML=st.media.length?st.media.map(m=>`<li data-id="${esc(m.id)}" class="${m.id===cur?'cur':''}"><span class="tag">${label[m.kind]||''}</span><span class="n">${esc(m.title)}${m.kind==='deck'?` <small style="color:var(--muted)">${m.files.length}장</small>`:''}</span><span class="x"><button class="sm ghost" data-a="up" title="위로">↑</button><button class="sm ghost" data-a="dn" title="아래로">↓</button><button class="sm ghost" data-a="ren">이름</button><button class="sm ghost" data-a="del">삭제</button></span><button class="sm ghost qrb${m.link?' on':''}" data-a="qr" title="수강생에게 QR로 나눠 주기">QR</button></li>`).join(''):`<li style="cursor:default"><span class="n" style="color:var(--muted)">아직 자료가 없어요. 위의 '+ 자료 넣기'로 PDF·영상·이미지를 미리 넣어 두세요.</span></li>`;
+    ul.innerHTML=st.media.length?st.media.map(m=>`<li data-id="${esc(m.id)}" class="${m.id===cur?'cur':''}" draggable="true" title="강의 내용으로 끌어다 놓을 수 있어요"><span class="tag">${label[m.kind]||''}</span><span class="n">${esc(m.title)}${m.kind==='deck'?` <small style="color:var(--muted)">${m.files.length}장</small>`:''}</span><span class="x"><button class="sm ghost" data-a="up" title="위로">↑</button><button class="sm ghost" data-a="dn" title="아래로">↓</button><button class="sm ghost" data-a="ren">이름</button><button class="sm ghost" data-a="del">삭제</button></span><button class="sm ghost qrb${m.link?' on':''}" data-a="qr" title="수강생에게 QR로 나눠 주기">QR</button></li>`).join(''):`<li style="cursor:default"><span class="n" style="color:var(--muted)">아직 자료가 없어요. 위의 '+ 자료 넣기'로 PDF·영상·이미지를 미리 넣어 두세요.</span></li>`;
   }};
 };
 function pickFiles(){const f=$('#fileIn');f.value='';f.click()}
@@ -3189,10 +3201,20 @@ W.lesson=(body,P)=>{
     if(a==='ed')stepEdit();
   });
   const ol=$('.steps',body);
-  ol.addEventListener('click',e=>{const li=e.target.closest('li');if(li&&li.dataset.i)goStep(+li.dataset.i)});
+  ol.addEventListener('click',e=>{const sb=e.target.closest('.att');if(sb){const i=+sb.closest('li').dataset.i,t=st.steps[i],m=t&&mediaById(t.media);if(m){e.stopPropagation();api('cur',{cur:i});showMedia(m)}return}const li=e.target.closest('li');if(li&&li.dataset.i)goStep(+li.dataset.i)});
+  /* 자료함에서 끌어다 놓기: 단계 가운데 → 그 단계에 자료 붙이기, 위·아래 끝 → 새 단계로 끼워 넣기, 빈 곳 → 맨 끝에 새 단계 */
+  const zone=(li,e)=>{const r=li.getBoundingClientRect(),y=(e.clientY-r.top)/r.height;return y<.28?'t':y>.72?'b':'z'};
+  const clr=()=>$$('.dz,.dt,.db',ol).forEach(x=>x.classList.remove('dz','dt','db'));
+  body.addEventListener('dragover',e=>{if(!e.dataTransfer.types.includes('text/x-lc-media'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';clr();const li=e.target.closest('.steps li[data-i]');if(li)li.classList.add('d'+zone(li,e));else ol.classList.add('dend')});
+  body.addEventListener('dragleave',e=>{if(!body.contains(e.relatedTarget)){clr();ol.classList.remove('dend')}});
+  body.addEventListener('drop',e=>{const id=e.dataTransfer.getData('text/x-lc-media');if(!id)return;e.preventDefault();e.stopPropagation();clr();ol.classList.remove('dend');document.body.classList.remove('mdrag');
+    const m=mediaById(id);if(!m)return;const steps=JSON.parse(JSON.stringify(st.steps||[]));const li=e.target.closest('.steps li[data-i]');
+    if(li){const i=+li.dataset.i,z=zone(li,e);if(z==='z'){steps[i].media=id;if(!steps[i].title)steps[i].title=m.title;api('steps',{steps});toast(`${i+1}단계에 '${m.title}'을(를) 붙였어요`);return}
+      const at=z==='t'?i:i+1;steps.splice(at,0,{title:m.title,body:'',media:id});api('steps',{steps});if(st.cur>=at&&steps.length>1)api('cur',{cur:st.cur+1});toast(`${at+1}단계로 '${m.title}'을(를) 넣었어요`);return}
+    steps.push({title:m.title,body:'',media:id});api('steps',{steps});toast(`${steps.length}단계로 '${m.title}'을(를) 넣었어요`)});
   let last='';
   return {update(){const k=JSON.stringify(st.steps)+st.cur+JSON.stringify((st.media||[]).map(m=>m.id+m.title));if(k===last)return;last=k;
-    ol.innerHTML=(st.steps||[]).length?st.steps.map((s,i)=>`<li data-i="${i}" class="${i===st.cur?'cur':''}"><span class="no">${i+1}</span><div><div class="ti">${esc(s.title)}</div><div class="bd">${esc(s.body)}</div>${s.media&&mediaById(s.media)?`<span class="att">▶ ${esc(mediaById(s.media).title)}</span>`:''}</div>${s.min?`<span class="mn">${s.min}분</span>`:''}</li>`).join(''):`<div class="empty">'편집'으로 오늘 수업 단계를 적어 두세요.</div>`;
+    ol.innerHTML=(st.steps||[]).length?st.steps.map((s,i)=>`<li data-i="${i}" class="${i===st.cur?'cur':''}"><span class="no">${i+1}</span><div><div class="ti">${esc(s.title)}</div><div class="bd">${esc(s.body)}</div>${s.media&&mediaById(s.media)?`<span class="att" title="누르면 이 자료를 바로 TV로 보내요">▶ ${esc(mediaById(s.media).title)} <b>TV</b></span>`:''}</div>${s.min?`<span class="mn">${s.min}분</span>`:''}</li>`).join(''):`<div class="empty">'편집'으로 오늘 수업 단계를 적거나, 자료함의 자료를 여기로 끌어다 놓으세요.</div>`;
     const c=ol.querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'});
   }};
 };
@@ -3391,6 +3413,8 @@ $('#dock').addEventListener('click',e=>{const b=e.target.closest('.dk');if(!b)re
   popup=popup===t?null:t;arrange();
 });
 $('#popbg').addEventListener('pointerdown',()=>{popup=null;arrange()});
+let springT=0;$('#dock').addEventListener('dragover',e=>{const b=e.target.closest('.dk[data-t="lesson"]');if(!b||!e.dataTransfer.types.includes('text/x-lc-media'))return;e.preventDefault();if(!springT)springT=setTimeout(()=>{springT=0;if(!sideList().some(x=>x.type==='lesson')&&!(isFree()&&layout.free.lesson)){popup='lesson';arrange()}},450)});
+$('#dock').addEventListener('dragleave',()=>{clearTimeout(springT);springT=0});
 function narrow(){return $('#inner').clientWidth<700}
 function sideList(){return narrow()?[]:layout.side.filter(x=>DOCK.includes(x.type))}
 function put(el,x,y,w,h){Object.assign(el.style,{left:x+'px',top:y+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px'})}
