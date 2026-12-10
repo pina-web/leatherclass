@@ -109,6 +109,11 @@ body.dragging{user-select:none;cursor:grabbing}
 .bezel:fullscreen .screen{border-radius:0}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
+.tvmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:6%;background:rgba(20,16,14,.92);color:#fff}
+.tvmsg b{font-size:clamp(18px,3.4vmin,34px)}
+.tvmsg span{font-size:clamp(14px,2.4vmin,22px);color:#e8dccd}
+.tvmsg small{font-size:clamp(12px,1.8vmin,16px);color:#bfb3a6;max-width:640px;line-height:1.6}
+
 .hbtn{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid var(--accent-2);background:#fff;color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
 .hbtn:hover{background:var(--paper)}
 body.tvonly .hbtn{display:none}
@@ -2874,7 +2879,7 @@ const IDB={db:null,
   get(s,k){return this.tx(s,'readonly',o=>o.get(k))},put(s,k,v){return this.tx(s,'readwrite',o=>o.put(v,k))},del(s,k){return this.tx(s,'readwrite',o=>o.delete(k)).catch(()=>{})},
   all(s){return this.open().then(db=>new Promise((res,rej)=>{const out=[],q=db.transaction(s).objectStore(s).openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};q.onerror=()=>rej(q.error)}))}
 };
-const urls={};const mediaURL=f=>urls[f]||'';
+const urls={};let urlVer=0;const mediaURL=f=>urls[f]||'';
 const nid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
 const buildSeats=t=>{let no=1;const o=[];t.forEach((n,i)=>{for(let k=0;k<n;k++)o.push({no:no++,table:i+1})});return o};
 function defaultState(){const t=[4,4,4];return {title:'leather class',tables:t,seats:buildSeats(t),msgs:[],cur:0,board:[],media:[],show:null,layout:null,ssid:'',pass:'',
@@ -2974,7 +2979,9 @@ W.tv=(body,P)=>{
       nm.textContent=m.title;
       if(m.kind==='pdf'){stage.innerHTML='<div class="idle"><div class="s">불러오는 중…</div></div>';drawPdf(m.files[0],s.page||1)}
       else if(m.kind==='deck'||m.kind==='image'){const f=m.files[clamp((s.page||1)-1,0,m.files.length-1)];stage.innerHTML=`<img alt="" src="${mediaURL(f)}">`}
-      else if(m.kind==='video'){const remoteLive=role==='remote'&&(!preview||sameItem(preview,show()));stage.innerHTML=`<video src="${mediaURL(m.files[0])}" ${remoteLive?'':'controls'} playsinline preload="${remoteLive?'metadata':'auto'}"></video>`;vid=$('video',stage);if(role==='remote')vid.muted=true}
+      else if(m.files.some(f=>!urls[f])){stage.innerHTML=`<div class="tvmsg"><b>자료를 불러오는 중이에요…</b><span>${esc(m.title)}</span><small>계속 안 나오면 이 컴퓨터에서 자료를 다시 넣거나, 오프라인 버전은 압축을 푼 폴더에서 index.html을 열어 주세요.</small></div>`;m.files.filter(f=>!urls[f]).forEach(f=>{try{if(RC)RC.postMessage({t:'need',f})}catch(e){}})}
+      else if(m.kind==='video'){const remoteLive=role==='remote'&&(!preview||sameItem(preview,show()));stage.innerHTML=`<video src="${mediaURL(m.files[0])}" ${remoteLive?'':'controls'} playsinline preload="${remoteLive?'metadata':'auto'}"></video>`;vid=$('video',stage);if(role==='remote')vid.muted=true;
+        vid.addEventListener('error',()=>{const ex=document.createElement('div');ex.className='tvmsg';ex.innerHTML=`<b>이 영상을 재생할 수 없어요</b><span>${esc(m.title)}</span><small>브라우저가 읽지 못하는 형식일 수 있어요(아이폰 HEVC 영상 등). 영상을 MP4(H.264)로 바꿔 다시 넣어 주세요.</small>`;stage.appendChild(ex)})}
       controls();
       if(m.kind==='pdf'||m.kind==='deck')preloadNext(m,s.page||1);
     }else{
@@ -3021,7 +3028,7 @@ W.tv=(body,P)=>{
     if(s.kind==='share')k+=(s.title||'')+(s.data||'');
     if(s.kind==='seats')k+=JSON.stringify([st.seats,st.tshape,st.tables,st.title,st.front]);
     if(s.kind==='media'){const m=mediaById(s.id);k+=m?m.title:''}
-    k+=preview?'|pv':'|lv';k+=role;
+    k+=preview?'|pv':'|lv';k+=role+urlVer;
     if(k!==key){key=k;render()}
     const L=show();if(L.seq!==lastSeq&&(+L.seq||0)>(+lastSeq||0)){lastSeq=L.seq;if(L.cmd&&liveShown())applyCmd(L)}
     paintPv();
@@ -3298,7 +3305,7 @@ W.lesson=(body,P)=>{
 /* ---------- 자료 나눠 주기: QR을 TV에 띄워 수강생이 휴대폰으로 찍어 가요 ---------- */
 function shareDlg(m){
   let link=m?(m.link||''):'';
-  if(m&&!link&&m.builtin){const b=(st.media||[]).find(x=>x.id===m.id);const src={"bi-chisel":"videos/chisel.mp4","bi-punch":"videos/punch.mp4"}[m.id];if(src&&location.protocol.startsWith('http'))link=new URL(src,location.href).href}
+  if(m&&!link&&m.builtin){const b=(st.media||[]).find(x=>x.id===m.id);const src={"bi-chisel":"videos/chisel.mp4","bi-punch":"videos/punch.mp4","bi-tree":"videos/tree.mp4"}[m.id];if(src&&location.protocol.startsWith('http'))link=new URL(src,location.href).href}
   const c=openDlg(`<h3>QR로 나눠 주기</h3>
    <label>제목 (TV에 같이 보여요)</label><input id="shT" style="width:100%" maxlength="80" value="${esc(m?m.title:'')}" placeholder="예: 오늘 수업 자료">
    <label>링크 또는 나눠 줄 글</label><textarea id="shL" rows="3" style="width:100%" maxlength="1500" placeholder="https://… 공유 링크를 붙여 넣거나, 짧은 글(재료 구매처, 연락처 등)을 적어요">${esc(link)}</textarea>
@@ -3415,7 +3422,7 @@ async function buildOffline(){
   $('#menu').classList.add('hidden');
   if(location.protocol==='file:'){toast('지금 열려 있는 것이 오프라인 버전이에요');return}
   const MB='https://pina-web.github.io/musicplayer/music/',p2=n=>String(n).padStart(2,'0');
-  const files=[['index.html',location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,'')+'index.html'],['videos/chisel.mp4','videos/chisel.mp4'],['videos/punch.mp4','videos/punch.mp4'],['lib/pdf.min.js','lib/pdf.min.js'],['lib/pdf.worker.min.js','lib/pdf.worker.min.js'],['lib/jszip.min.js','lib/jszip.min.js'],['manual/leatherclass-manual.pdf','manual/leatherclass-manual.pdf']];
+  const files=[['index.html',location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,'')+'index.html'],['videos/chisel.mp4','videos/chisel.mp4'],['videos/punch.mp4','videos/punch.mp4'],['videos/tree.mp4','videos/tree.mp4'],['lib/pdf.min.js','lib/pdf.min.js'],['lib/pdf.worker.min.js','lib/pdf.worker.min.js'],['lib/jszip.min.js','lib/jszip.min.js'],['manual/leatherclass-manual.pdf','manual/leatherclass-manual.pdf']];
   for(let i=1;i<=33;i++)files.push(['music/piano-'+p2(i)+'.mp3',MB+'piano-'+p2(i)+'.mp3']);
   for(let i=1;i<=6;i++)files.push(['music/ballad-'+p2(i)+'.mp3',MB+'ballad-'+p2(i)+'.mp3']);
   let stop=false;
@@ -3673,7 +3680,8 @@ function flash(type){for(const p of panels.values())if(p.type===type){p.el.class
 /* leather class 기본 교육자료 영상 (파일 안에 내장) */
 const BUILTIN=[
   {id:'bi-chisel',title:'맥세이프 카드지갑 제작과정 (치즐 버전)',file:'bi-chisel.mp4',src:'videos/chisel.mp4'},
-  {id:'bi-punch',title:'맥세이프 카드지갑 제작과정 (원형펀치 버전)',file:'bi-punch.mp4',src:'videos/punch.mp4'}
+  {id:'bi-punch',title:'맥세이프 카드지갑 제작과정 (원형펀치 버전)',file:'bi-punch.mp4',src:'videos/punch.mp4'},
+  {id:'bi-tree',title:'생화트리 만들기',file:'bi-tree.mp4',src:'videos/tree.mp4'}
 ];
 async function loadBuiltins(){
   const off=new Set(st.builtinOff||[]);
@@ -3724,6 +3732,8 @@ if(TVMODE){
   document.addEventListener('pointerdown',goFs,{once:true});document.addEventListener('keydown',goFs,{once:true});
   setTimeout(()=>h.remove(),8000);
 }
+/* 오프라인 버전을 압축 파일 안에서 바로 열면 옆 폴더(videos·lib·music)를 못 찾아요 → 안내 */
+if(location.protocol==='file:'){const sc=document.createElement('script');sc.src='lib/jszip.min.js';sc.onerror=()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;background:#d2553f;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25)';d.innerHTML='<b>압축을 먼저 풀어 주세요.</b> 압축 파일 안에서 바로 열면 영상·PDF·음악이 나오지 않아요. 압축을 푼 폴더의 index.html을 크롬으로 열어 주세요.';document.body.appendChild(d)};document.head.appendChild(sc)}
 async function boot(){
   st=LS.get('lc.state',null)||defaultState();
   for(const k of ['msgs','board','media','steps','seats','tables'])if(!Array.isArray(st[k]))st[k]=defaultState()[k];
@@ -3785,8 +3795,8 @@ function remoteKey(k,shift){
   }
   gotoMedia(d);
 }
-if(RC&&TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='reload'){location.reload();return}if(x.t==='cmd'&&x.s&&st){if((+x.s.seq||0)>(+(st.show&&st.show.seq)||0)){st.show=x.s;updateAll()}}};
-if(RC&&!TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='key')remoteKey(x.k,x.shift);if(x.t==='hb'){const was=Date.now()-tvBeat<3000;tvBeat=Date.now();tvStat=x.v||null;if(!was){setRole('remote');updateAll()}}};
+if(RC&&TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='reload'){location.reload();return}if(x.t==='file'&&x.f&&x.b&&!urls[x.f]){urls[x.f]=URL.createObjectURL(x.b);urlVer++;try{IDB.put('files',x.f,x.b).catch(()=>{})}catch(_){}updateAll();setTimeout(()=>{const tp=panels.get('tv'),v=tp&&tp.video&&tp.video();if(v&&(show().cmd==='play'||show().cmd==='restart'))v.play().catch(()=>{})},400);return}if(x.t==='cmd'&&x.s&&st){if((+x.s.seq||0)>(+(st.show&&st.show.seq)||0)){st.show=x.s;updateAll()}}};
+if(RC&&!TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='need'&&x.f){(async()=>{let b=null;try{b=await IDB.get('files',x.f)}catch(_){}if(!b&&urls[x.f]){try{b=await (await fetch(urls[x.f])).blob()}catch(_){}}if(b)RC.postMessage({t:'file',f:x.f,b})})();return}if(x.t==='key')remoteKey(x.k,x.shift);if(x.t==='hb'){const was=Date.now()-tvBeat<3000;tvBeat=Date.now();tvStat=x.v||null;if(!was){setRole('remote');updateAll()}}};
 const RKEYS=new Set([...NEXT,...PREV,' ','b','B','.','w','W','F5']);
 document.addEventListener('keydown',e=>{
   if(TVMODE){
