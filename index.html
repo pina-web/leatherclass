@@ -103,6 +103,13 @@ body.dragging{user-select:none;cursor:grabbing}
 .bezel:fullscreen .screen{border-radius:0}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
+.sfb{flex-basis:100%;display:flex;justify-content:center}
+.sfb span{display:block;text-align:center;font-weight:700;letter-spacing:.08em;border-radius:10px;padding:6px 18px}
+.sfb.front span{width:min(70%,560px);background:var(--accent);color:#fff;font-size:calc(14px*var(--iz,1));padding:calc(5px*var(--iz,1)) 18px;box-shadow:0 3px 8px -4px rgba(43,36,32,.5)}
+.sfb.back span{width:min(70%,560px);border:1.5px dashed var(--accent-2);color:var(--muted);font-size:calc(13px*var(--iz,1));padding:calc(3px*var(--iz,1)) 18px}
+.tvseats .sfb.front span{font-size:calc(17px*var(--iz,1))}
+.tvseats .sfb.back span{font-size:calc(15px*var(--iz,1))}
+
 .tvseats{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;padding:2.2% 2.5%}
 .tvseats .hd{display:flex;align-items:baseline;gap:14px;color:var(--ink);padding-bottom:8px}
 .tvseats .hd b{font-size:clamp(18px,3vmin,34px)}
@@ -2811,6 +2818,7 @@ function api(act,b){
     case 'seats':S.tables=(b.tables||[]).map(n=>clamp(n|0,1,30)).slice(0,40);S.tshape=(b.shapes||[]).slice(0,S.tables.length);S.seats=buildSeats(S.tables);break;
     case 'seatSet':{const x=seat(b.no);if(x){x.client='local';x.name=String(b.name||'').trim().slice(0,12)}}break;
     case 'seatFree':{const x=seat(b.no);if(x){delete x.client;delete x.name}}break;
+    case 'seatFront':S.front=S.front==='bottom'?'top':'bottom';break;
     case 'seatsClear':S.seats=buildSeats(S.tables);break;
     case 'steps':S.steps=(b.steps||[]).filter(x=>x.title||x.body);if(S.cur>=S.steps.length)S.cur=0;break;
     case 'classMin':S.classMin=b.min|0;break;
@@ -2890,14 +2898,14 @@ W.tv=(body,P)=>{
       if(s.kind==='qr'){nm.textContent='참여 QR';const w=wifiStr();stage.innerHTML=`<div class="bigqr">${w?`<div><div class="q">${qrSvg(w)}</div><div class="l">1. 와이파이 연결</div><div class="u">${esc(st.ssid)}${st.pass?' · 비밀번호 '+esc(st.pass):''}</div></div>`:''}<div><div class="q">${qrSvg(studentURL())}</div><div class="l">${w?'2. ':''}수업 들어오기</div><div class="u">${esc(studentURL())}</div></div></div>`}
       else if(s.kind==='question'){const m=(st.msgs||[]).find(x=>x.id===s.id);nm.textContent='질문';stage.innerHTML=m?`<div class="bigtxt"><div class="k">${m.teacher?'강사':esc(m.seat+'번 자리 질문')}</div><div class="b">${esc(m.text)}</div>${m.answer?`<div class="a">${esc(m.answer)}</div>`:''}</div>`:'<div class="idle"><div class="s">질문이 지워졌어요</div></div>'}
       else if(s.kind==='seats'){nm.textContent='자리 배치';const seats=st.seats||[];
-        stage.innerHTML=`<div class="tvseats"><div class="hd"><b>자리 배치</b><span>${esc(st.title||'')}</span></div><div class="tables">${(st.tables||[]).map((n,ti)=>tableHTML(ti,seats.filter(x=>x.table===ti+1),(st.tshape||[])[ti]||'rect')).join('')}</div></div>`;fitTvSeats()}
+        stage.innerHTML=`<div class="tvseats"><div class="hd"><b>자리 배치</b><span>${esc(st.title||'')}</span></div><div class="tables">${seatMapHTML()}</div></div>`;fitTvSeats()}
       else if(s.kind==='notice'){const n=(st.board||[]).find(x=>x.id===s.id);nm.textContent='공지';stage.innerHTML=n?`<div class="bigtxt"><div class="k">공지</div><div class="b">${esc(n.text)}</div></div>`:''}
       else if(s.kind==='step'){const t=(st.steps||[])[st.cur];nm.textContent='강의 내용';stage.innerHTML=t?`<div class="bigtxt"><div class="k">${st.cur+1}단계</div><div class="b">${esc(t.title)}</div>${t.body?`<div class="a">${esc(t.body)}</div>`:''}</div>`:''}
       else{nm.textContent=st?st.title:'';stage.innerHTML=`<div class="idle"><div class="t">${esc(st?st.title:'')}</div><div class="s">곧 수업을 시작해요</div></div>`}
     }
   }
   function fitTvSeats(){const w=$('.tvseats',stage);if(!w)return;const tb=$('.tables',w),H=w.clientHeight-$('.hd',w).offsetHeight-8;if(H<40)return;
-    const fits=z=>{tb.style.zoom=z;return visH(tb)+10*z<=H+1&&tb.scrollWidth<=tb.clientWidth+1};
+    const fits=z=>{tb.style.zoom=z;tb.style.setProperty('--iz',Math.min(2.2,1/z).toFixed(2));return visH(tb)+10*z<=H+1&&tb.scrollWidth<=tb.clientWidth+1};
     let lo=.2,hi=2.2;if(fits(hi)){return}for(let i=0;i<9;i++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}tb.style.zoom=lo.toFixed(3)}
   function preloadNext(m,p){if(m.kind==='deck'&&m.files[p]){const i=new Image();i.src=mediaURL(m.files[p])}}
   function applyCmd(s){
@@ -2919,7 +2927,7 @@ W.tv=(body,P)=>{
     if(s.kind==='idle'||s.kind==='qr')k+=st.title+st.ssid+st.pass+studentURL();
     if(s.kind==='question'){const m=(st.msgs||[]).find(x=>x.id===s.id);k+=m?m.text+m.answer:''}
     if(s.kind==='step'){const t=st.steps[st.cur];k+=st.cur+(t?t.title+t.body:'')}
-    if(s.kind==='seats')k+=JSON.stringify([st.seats,st.tshape,st.tables,st.title]);
+    if(s.kind==='seats')k+=JSON.stringify([st.seats,st.tshape,st.tables,st.title,st.front]);
     if(s.kind==='media'){const m=mediaById(s.id);k+=m?m.title:''}
     if(k!==key){key=k;render()}
     if(s.seq!==lastSeq){lastSeq=s.seq;if(s.cmd)applyCmd(s)}
@@ -3090,7 +3098,7 @@ W.chat=(body,P)=>{
 
 W.seats=(body,P)=>{
   body.innerHTML=`<div class="sbar"></div><div class="tables"></div>`;
-  P.actions(`<button class="sm" data-a="tv" title="학생들이 보도록 TV에 띄우기">TV</button><button class="sm" data-a="set">자리 세팅</button><button class="sm ghost" data-a="clr">모두 비우기</button>`,a=>{if(a==='tv')setShow({kind:'seats'});if(a==='set')seatSetup();if(a==='clr')confirmDlg('배치도의 이름을 모두 지울까요?',()=>api('seatsClear'),'지우기')});
+  P.actions(`<button class="sm" data-a="tv" title="학생들이 보도록 TV에 띄우기">TV</button><button class="sm" data-a="set">자리 세팅</button><button class="sm ghost" data-a="fb" title="앞(강의하는 곳)을 위/아래로 바꾸기">앞뒤 바꾸기</button><button class="sm ghost" data-a="clr">모두 비우기</button>`,a=>{if(a==='tv')setShow({kind:'seats'});if(a==='fb')api('seatFront');if(a==='set')seatSetup();if(a==='clr')confirmDlg('배치도의 이름을 모두 지울까요?',()=>api('seatsClear'),'지우기')});
   const bar=$('.sbar',body),tb=$('.tables',body);
   tb.addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const no=+b.dataset.no,s=st.seats.find(x=>x.no===no);if(!s)return;
     const c=openDlg(`<h3>${no}번 자리 <small class="fine">${s.table}테이블</small></h3><p>${s.client?`앉은 분: <b>${esc(s.name||'이름 없음')}</b>`:'비어 있는 자리예요. 이름을 적고 앉음 표시를 누르면 배치도에 보여요.'}</p><label>앉은 분 이름</label><input id="sn" style="width:100%" maxlength="12" value="${esc(s.name||'')}"><div class="acts">${s.client?'<button data-a="fr">자리 비우기</button>':''}<button data-x>닫기</button><button class="pri" data-a="sv">앉음 표시</button></div>`);
@@ -3101,19 +3109,23 @@ W.seats=(body,P)=>{
   body.style.overflow='hidden';body.style.display='flex';body.style.flexDirection='column';
   let lastSz='',ftRaf=0;
   const fitTables=(force)=>{const W=body.clientWidth,H=body.clientHeight-bar.offsetHeight;if(!W||!H)return;const sz=W+'x'+H;if(force!==true&&sz===lastSz)return;lastSz=sz;
-    const fits=z=>{tb.style.zoom=z;return visH(tb)+10*z<=H+1&&tb.scrollWidth<=tb.clientWidth+1};
+    const fits=z=>{tb.style.zoom=z;tb.style.setProperty('--iz',Math.min(2.2,1/z).toFixed(2));return visH(tb)+10*z<=H+1&&tb.scrollWidth<=tb.clientWidth+1};
     if(fits(1))return;let lo=.25,hi=1;for(let i=0;i<8;i++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}tb.style.zoom=lo.toFixed(3);
     tb.style.overflow=fits(lo)?'hidden':'auto';tb.style.zoom=lo.toFixed(3)};
   new ResizeObserver(()=>{if(ftRaf)return;ftRaf=requestAnimationFrame(()=>{ftRaf=0;fitTables()})}).observe(body);
   let last='';
   return {update(){
-    const k=JSON.stringify(st.seats)+JSON.stringify(st.tshape||[]);if(k===last)return;last=k;
+    const k=JSON.stringify(st.seats)+JSON.stringify(st.tshape||[])+st.front;if(k===last)return;last=k;
     const seats=st.seats||[],tk=seats.filter(s=>s.client).length,hd=seats.filter(s=>s.hand);
     bar.innerHTML=`착석 <b>${tk}</b>/${seats.length}${hd.length?` · 손 든 자리 <b style="color:var(--hot)">${hd.map(s=>s.no+'번').join(', ')}</b>`:''}`;
-    tb.innerHTML=(st.tables||[]).map((n,ti)=>tableHTML(ti,seats.filter(s=>s.table===ti+1),(st.tshape||[])[ti]||'rect')).join('');
+    tb.innerHTML=seatMapHTML();
     fitTables(true);
   }};
 };
+function seatMapHTML(){const seats=(st&&st.seats)||[],bottom=st&&st.front==='bottom';
+  const F=`<div class="sfb front"><span>▲ 앞 · 강의하는 곳</span></div>`,B=`<div class="sfb back"><span>뒤</span></div>`;
+  const T=(st.tables||[]).map((n,ti)=>tableHTML(ti,seats.filter(x=>x.table===ti+1),(st.tshape||[])[ti]||'rect')).join('');
+  return bottom?B+T+F.replace('▲','▼'):F+T+B}
 function visH(tb){let top=1e9,bot=-1e9;for(const x of tb.children){const r=x.getBoundingClientRect();if(r.top<top)top=r.top;if(r.bottom>bot)bot=r.bottom}return bot>top?bot-top:0}
 function seatBtn(s,x,y){return `<button class="st ${s.client?'tk':''} ${s.hand?'hd':''} ${s.name?'named':''}" data-no="${s.no}" title="${s.no}번${s.name?' · '+esc(s.name):''}" style="left:${x}px;top:${y}px"><span class="c">${s.name?esc(s.name):s.no}</span><span class="nm">${s.name?s.no+'번':''}</span></button>`}
 function tableHTML(ti,ss,shape){
