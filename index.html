@@ -147,6 +147,12 @@ body.free .panel.fr.music.mini .mbar{display:flex!important}
 #freeGuide{position:absolute;pointer-events:none;border:1px dashed var(--accent);border-radius:12px;display:none;z-index:999}
 
 /* 시계 */
+.bmini{display:none;margin-left:6px;align-items:center;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px}
+body.bmon .bmini{display:flex}
+.bmini form{display:flex;gap:4px;align-items:center;margin:0}
+.bmini input{width:min(260px,22vw);min-height:30px;padding:3px 8px;font-size:14px}
+.bmini button{min-height:30px;padding:2px 9px;font-size:13px;white-space:nowrap}
+body.tvonly .bmini{display:none!important}
 .mmini{display:none;margin-left:6px}
 body.mmon .mmini{display:block}
 .mmini .mbar{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 6px 0 10px;gap:5px;max-width:340px;min-width:240px}
@@ -207,7 +213,8 @@ body.tvonly .tmini{display:none!important}
 .tset{display:grid;grid-template-columns:1fr 90px;gap:6px 10px;align-items:center;max-height:46vh;overflow:auto}
 .tset input{width:90px}
 /* 자리 배치도 - 실제 테이블과 의자 */
-.tables{display:flex;flex-wrap:wrap;gap:10px;padding:0 10px 10px;align-items:flex-start}
+.tables{display:flex;flex-wrap:wrap;gap:10px;padding:0 10px 10px;align-items:flex-start;align-content:flex-start;justify-content:center;flex:1;min-height:0}
+.tables .tview{zoom:1!important}
 .tbl{padding:7px 7px 10px!important}
 .tbl .tl{text-align:center}
 .tview{position:relative;margin:0 auto}
@@ -425,6 +432,7 @@ body:not(.locked) #gate{display:none}
     </div>
   </div>
   <button id="fsB" title="전체 화면">전체 화면</button>
+  <div class="bmini" id="bmini" title="게시판 (미니): 글을 쓰고 TV에 띄워요"><span class="ic">📝</span><form id="bmF" autocomplete="off"><input id="bmI" maxlength="1000" placeholder="TV에 띄울 글"><button class="pri">TV에 띄우기</button></form><button class="ghost" id="bmBig" title="게시판 크게 보기">크게</button></div>
   <div class="mmini" id="mmini" title="뮤직플레이어 (미니)"></div>
   <div class="tmini" id="tmini" title="타이머 (미니)"><span class="ic">⏱</span><span class="tv1" id="tmT">--:--</span><span class="tv2" id="tmS"></span><button id="tmGo" title="수업 시작/멈춤">▶</button><button class="ghost" id="tmBig" title="타이머 크게 보기">크게</button></div>
   <div class="clock" id="clock" title="현재 시각"><small id="clkD"></small><span id="clkT">--:--</span></div>
@@ -3075,8 +3083,14 @@ W.seats=(body,P)=>{
     c.querySelector('[data-a=sv]').onclick=()=>{api('seatSet',{no,name:c.querySelector('#sn').value});closeDlg()};
     c.querySelector('[data-x]').onclick=closeDlg;const h=c.querySelector('[data-a=hd]'),f=c.querySelector('[data-a=fr]');if(h)h.onclick=()=>{api('handDown',{no});closeDlg()};if(f)f.onclick=()=>{api('seatFree',{no});closeDlg()};
   });
-  let lastAvail=0,ftRaf=0;const fitTables=(force)=>{const avail=tb.clientWidth-20;if(force!==true&&Math.abs(avail-lastAvail)<24)return;lastAvail=avail;$$('.tview',tb).forEach(v=>{const w=parseFloat(v.style.width)||0;const z=w>avail&&avail>60?(avail/w).toFixed(2):'';if(v.style.zoom!==z)v.style.zoom=z})};
-  new ResizeObserver(()=>{if(ftRaf)return;ftRaf=requestAnimationFrame(()=>{ftRaf=0;fitTables()})}).observe(tb);
+  /* 한 화면에 모두 보이게: 배치도 전체 배율을 패널 크기에 맞춰요 */
+  body.style.overflow='hidden';body.style.display='flex';body.style.flexDirection='column';
+  let lastSz='',ftRaf=0;
+  const fitTables=(force)=>{const W=body.clientWidth,H=body.clientHeight-bar.offsetHeight;if(!W||!H)return;const sz=W+'x'+H;if(force!==true&&sz===lastSz)return;lastSz=sz;
+    const fits=z=>{tb.style.zoom=z;return tb.scrollHeight*z<=H+1&&tb.scrollWidth<=tb.clientWidth+1};
+    if(fits(1))return;let lo=.25,hi=1;for(let i=0;i<8;i++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}tb.style.zoom=lo.toFixed(3);
+    tb.style.overflow=fits(lo)?'hidden':'auto';tb.style.zoom=lo.toFixed(3)};
+  new ResizeObserver(()=>{if(ftRaf)return;ftRaf=requestAnimationFrame(()=>{ftRaf=0;fitTables()})}).observe(body);
   let last='';
   return {update(){
     const k=JSON.stringify(st.seats)+JSON.stringify(st.tshape||[]);if(k===last)return;last=k;
@@ -3165,7 +3179,10 @@ function stepEdit(){
   c.querySelector('[data-ok]').onclick=()=>{sync();api('steps',{steps:s});closeDlg()};
 }
 
-W.board=(body)=>{
+W.board=(body,P)=>{
+  P.actions(`<button class="sm ghost" data-a="mini" title="맨 위에 글쓰기 칸만 작게">미니</button>`,a=>{if(a==='mini')boardMini(true)});
+  $('#bmF').onsubmit=e=>{e.preventDefault();const i=$('#bmI'),t=i.value.trim();if(!t)return;api('notice',{text:t}).then(()=>{i.value='';const n=(st.board||[])[0];if(n)setShow({kind:'notice',id:n.id});toast('TV에 띄웠어요')})};
+  $('#bmBig').onclick=()=>boardMini(false);
   body.innerHTML=`<form class="board-i"><input placeholder="공지 쓰기 (TV 버튼으로 크게 띄워요)" maxlength="1000"><button class="pri">올리기</button></form><ul class="nlist"></ul>`;
   const f=$('form',body),ul=$('.nlist',body);
   f.onsubmit=e=>{e.preventDefault();const i=$('input',f),t=i.value.trim();if(t)api('notice',{text:t}).then(()=>i.value='')};
@@ -3216,6 +3233,18 @@ W.timer=(body,P)=>{
 };
 
 
+
+function boardMini(on){
+  if(on){const sd=(layout.side||[]).find(x=>x.type==='board'),fr=layout.free&&layout.free.board;
+    layout.boardPrev={side:sd?{...sd}:null,free:fr?{...fr}:null};
+    layout.side=(layout.side||[]).filter(x=>x.type!=='board');if(layout.free)delete layout.free.board;
+    if(popup==='board')popup=null;layout.boardMini=true;
+  }else{layout.boardMini=false;const pv=layout.boardPrev||{};
+    if(isFree()&&pv.free)layout.free.board=pv.free;
+    else if(!isFree()&&pv.side&&!layout.side.some(x=>x.type==='board'))layout.side.push(pv.side);
+    else popup='board';}
+  saveLayout();arrange();if(on)setTimeout(()=>{const i=$('#bmI');if(i)i.focus()},50);
+}
 function musicMini(on){
   if(on){
     const sd=(layout.side||[]).find(x=>x.type==='music'),fr=layout.free&&layout.free.music;
@@ -3353,7 +3382,7 @@ const MINIH=58;
 function rowFixed(r){return r.length===1&&r[0].mini&&r[0].type==='music'}
 function arrange(){
   const inner=$('#inner'),Wd=inner.clientWidth,Ht=inner.clientHeight;if(!Wd||!panels.has('tv'))return;
-  document.body.classList.toggle('free',isFree());document.body.classList.toggle('tmon',!!layout.timerMini&&!TVMODE);placeMbar();
+  document.body.classList.toggle('free',isFree());document.body.classList.toggle('tmon',!!layout.timerMini&&!TVMODE);document.body.classList.toggle('bmon',!!layout.boardMini&&!TVMODE);placeMbar();
   if(isFree())return arrangeFree(inner,Wd,Ht);
   $$('.split',inner).forEach(x=>x.remove());
   const side=sideList(),tvW=side.length?Math.round(Wd*clamp(layout.split,35,85)/100):Wd;
