@@ -103,6 +103,24 @@ body.dragging{user-select:none;cursor:grabbing}
 .bezel:fullscreen .screen{border-radius:0}
 body.maxi .panel.tv{left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:999!important}
 body.maxi #dock,body.maxi .split{display:none}
+.lp-list li .lt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-list li .mt{flex:none;font-size:11px;border-radius:99px;padding:1px 8px;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+.lp-list li .mt.m-calm{background:#eef3f6;color:#4a6476;border-color:#d6e1e8}
+.lp-list li .mt.m-emo{background:#f2eef6;color:#65507a;border-color:#e0d6ea}
+.lp-list li .mt.m-bright{background:#fbf5e3;color:#8a6a12;border-color:#efe0b3}
+.lp-list li .mt.m-fun{background:#fbece8;color:#a1452f;border-color:#f0cfc6}
+.lp-list li .mt.m-ballad{background:#f3efe9;color:#7b6450;border-color:#e4dacd}
+.lp-list .msel{flex:none;font-size:12px;min-height:26px;padding:1px 4px}
+.lp-mood-ed{display:flex;justify-content:flex-end;margin-top:-4px}
+.lp-mood-ed button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.pvbar{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap}
+.pvbar .pvtag{background:#f0b429;color:#2b2420;font-weight:800;font-size:12px;border-radius:6px;padding:3px 8px}
+.pvbar .pvlive{color:#cfc6bb;font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.pvbar .pvon{color:#ff6b5a;font-size:12px;font-weight:700}
+.pvbar button.pri{background:#d2553f;border-color:#d2553f;color:#fff;font-weight:800}
+.chin .vst{color:#cfc6bb;font-size:12px;font-variant-numeric:tabular-nums;margin-left:4px}
+
 .steps li .att{cursor:pointer}
 .steps li .att b{font-size:10px;margin-left:4px;background:var(--accent);color:#fff;border-radius:99px;padding:0 6px}
 .steps li .att:hover{background:var(--accent);color:#fff}
@@ -141,7 +159,9 @@ body.mdrag .panel.lesson .pbox{outline:2px dashed var(--accent-2);outline-offset
 .tvseats .st:not(.named) .c{border-style:solid}
 
 /* 가벼운 뮤직플레이어 */
-.lp{height:100%;display:flex;flex-direction:column;gap:8px;padding:12px;background:#fff;min-height:0}
+.lp{height:100%;display:flex;flex-direction:column;gap:8px;padding:12px;background:#fff;min-height:0;overflow:auto}
+.lp>*{flex:none}
+.lp>.lp-list{flex:1 0 140px}
 .lp-now{display:flex;gap:12px;align-items:center}
 .lp-art{flex:none;width:52px;height:52px;border-radius:14px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--accent)}
 .lp-art.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -468,6 +488,7 @@ body:not(.locked) #gate{display:none}
       <button id="resetL">기본 배치로 되돌리기</button>
     </div>
   </div>
+  <button id="rfB" title="화면 전체 새로고침 (TV 송출 창도 함께)">↻ 새로고침</button>
   <button id="fsB" title="전체 화면">전체 화면</button>
   <div class="bmini" id="bmini" title="게시판 (미니): 글을 쓰고 TV에 띄워요"><span class="ic">📝</span><form id="bmF" autocomplete="off"><input id="bmI" maxlength="1000" placeholder="TV에 띄울 글"><button class="pri">TV에 띄우기</button></form><button class="ghost" id="bmBig" title="게시판 크게 보기">크게</button></div>
   <div class="mmini" id="mmini" title="뮤직플레이어 (미니)"></div>
@@ -2866,7 +2887,15 @@ function qrSvg(t){try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];co
 function studentURL(){const sel=LS.get('stage.ip','');let ip=info.ips.includes(sel)?sel:'';if(!ip){const h=location.hostname;ip=(h&&h!=='localhost'&&h!=='127.0.0.1')?h:(info.ips[0]||h)}return `http://${ip}:${info.port}/s`}
 function wifiStr(){if(!st||!st.ssid)return '';const e=s=>s.replace(/([\\;,:"])/g,'\\$1');return `WIFI:T:${st.pass?'WPA':'nopass'};S:${e(st.ssid)};P:${e(st.pass||'')};;`}
 function show(){return (st&&st.show)||{kind:'idle'}}
-function setShow(o){o.seq=Date.now()+Math.random();st.show=o;updateAll();api('show',{raw:o}).catch(()=>{})}
+let preview=null,tvStat=null;
+function sameItem(a,b){return !!a&&!!b&&a.kind===b.kind&&(a.id||'')===(b.id||'')&&(a.page||1)===(b.page||1)&&(a.data||'')===(b.data||'')}
+function fmtT(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
+function splitOn(){return typeof tvBeat!=='undefined'&&!TVMODE&&Date.now()-tvBeat<3000}
+/* 고르기만: TV 송출 창이 열려 있으면 노트북 화면에 미리보기만 하고, 'TV로 보내기'를 눌러야 TV에 나가요 */
+function pick(o){if(splitOn()){preview=sameItem(o,show())?null:o;updateAll()}else setShow(o)}
+function sendPreview(){if(!preview)return;const m=preview.kind==='media'&&mediaById(preview.id);const o={...preview};if(m&&m.kind==='video')o.cmd='play';preview=null;setShow(o)}
+function sendLiveCmd(a){setShow({...show(),cmd:a});try{if(RC)RC.postMessage({t:'cmd',s:show()})}catch(e){}}
+function setShow(o){o.seq=Date.now()+Math.random();if(preview&&sameItem(preview,o))preview=null;st.show=o;updateAll();api('show',{raw:o}).catch(()=>{})}
 function mediaById(id){return (st&&st.media||[]).find(m=>m.id===id)}
 
 /* ---------- PDF ---------- */
@@ -2878,13 +2907,19 @@ const pageCount={};
 const W={};
 
 W.tv=(body,P)=>{
-  body.innerHTML=`<div class="bezel"><div class="screen"><div class="stage"></div></div><div class="chin"><span class="led"></span><span class="nm"></span><span class="ctl" style="display:flex;gap:5px;align-items:center"></span><button data-a="blank" title="대기 화면으로">대기 화면</button><button data-a="fs" title="TV만 전체 화면">크게</button></div></div>`;
+  body.innerHTML=`<div class="bezel"><div class="screen"><div class="stage"></div></div><div class="chin"><span class="led"></span><span class="nm"></span><span class="ctl" style="display:flex;gap:5px;align-items:center"></span><span class="pvbar"></span><button data-a="rf" title="TV 화면 새로고침 (송출 창도 함께)">↻</button><button data-a="blank" title="대기 화면으로">대기 화면</button><button data-a="fs" title="TV만 전체 화면">크게</button></div></div>`;
   const bez=$('.bezel',body),stage=$('.stage',body),nm=$('.nm',body),ctl=$('.ctl',body);
-  let key='',lastSeq=show().seq,vid=null,renderN=0;
-  $('[data-a=blank]',body).onclick=()=>setShow({kind:'idle'});
+  let key='',lastSeq=show().seq,vid=null,renderN=0;const pvb=$('.pvbar',body);
+  const cur=()=>(preview&&!TVMODE)?preview:show();
+  $('[data-a=blank]',body).onclick=()=>{preview=null;setShow({kind:'idle'})};
+  pvb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='send')sendPreview();if(b.dataset.a==='cancel'){preview=null;updateAll()}});
   $('[data-a=fs]',body).onclick=()=>tvFull(bez);
+  $('[data-a=rf]',body).onclick=()=>{try{if(RC)RC.postMessage({t:'reload'})}catch(e){}refreshPanel('tv')};
   ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
-    if(a==='prev')page(-1);else if(a==='next')page(1);else setShow({...show(),cmd:a});});
+    if(a==='prev')page(-1);else if(a==='next')page(1);else if(a==='toggle')videoCmd(tvPaused()?'play':'pause');else videoCmd(a);});
+  function liveShown(){return !preview||sameItem(preview,show())}
+  function videoCmd(a){if(splitOn()&&liveShown()){sendLiveCmd(a);return}if(preview&&vid){if(a==='play')vid.play().catch(()=>{});else if(a==='pause')vid.pause();else if(a==='restart'){vid.currentTime=0;vid.play().catch(()=>{})}else if(a==='back10')vid.currentTime=Math.max(0,vid.currentTime-10);else if(a==='fwd10')vid.currentTime+=10;return}setShow({...show(),cmd:a})}
+  function tvPaused(){if(splitOn()&&liveShown())return tvStat?tvStat.p:show().cmd!=='play';return vid?vid.paused:true}
   async function drawPdf(file,pg){
     const my=++renderN;
     try{
@@ -2899,21 +2934,21 @@ W.tv=(body,P)=>{
     }catch(e){if(my===renderN)stage.innerHTML='<div class="idle"><div class="s">PDF를 열지 못했어요</div></div>'}
   }
   function controls(){
-    const s=show(),m=s.kind==='media'?mediaById(s.id):null;
+    const s=cur(),m=s.kind==='media'?mediaById(s.id):null;
     if(!m){ctl.innerHTML='';return}
     if(m.kind==='pdf'||m.kind==='deck'){const n=m.kind==='deck'?m.files.length:(pageCount[m.files[0]]||'…');ctl.innerHTML=`<button data-a="prev">‹ 이전</button><span class="pg">${s.page||1} / ${n}</span><button data-a="next">다음 ›</button>`}
-    else if(m.kind==='video'){ctl.innerHTML=`<button data-a="back10">-10초</button><button data-a="play">재생</button><button data-a="pause">멈춤</button><button data-a="fwd10">+10초</button><button data-a="restart">처음부터</button>`}
+    else if(m.kind==='video'){ctl.innerHTML=`<button data-a="back10">-10초</button><button data-a="play">▶ 재생</button><button data-a="pause">❚❚ 멈춤</button><button data-a="fwd10">+10초</button><button data-a="restart">처음부터</button><span class="vst"></span>`}
     else ctl.innerHTML='';
   }
   function freeStage(){$$('video',stage).forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}})}
   function render(){
-    const s=show();freeStage();vid=null;renderN++;
+    const s=cur();freeStage();vid=null;renderN++;
     if(s.kind==='media'){
       const m=mediaById(s.id);if(!m){stage.innerHTML='<div class="idle"><div class="s">자료를 찾을 수 없어요</div></div>';nm.textContent='';ctl.innerHTML='';return}
       nm.textContent=m.title;
       if(m.kind==='pdf'){stage.innerHTML='<div class="idle"><div class="s">불러오는 중…</div></div>';drawPdf(m.files[0],s.page||1)}
       else if(m.kind==='deck'||m.kind==='image'){const f=m.files[clamp((s.page||1)-1,0,m.files.length-1)];stage.innerHTML=`<img alt="" src="${mediaURL(f)}">`}
-      else if(m.kind==='video'){stage.innerHTML=`<video src="${mediaURL(m.files[0])}" controls playsinline preload="auto"></video>`;vid=$('video',stage);if(role==='remote')vid.muted=true}
+      else if(m.kind==='video'){const remoteLive=role==='remote'&&(!preview||sameItem(preview,show()));stage.innerHTML=`<video src="${mediaURL(m.files[0])}" ${remoteLive?'':'controls'} playsinline preload="${remoteLive?'metadata':'auto'}"></video>`;vid=$('video',stage);if(role==='remote')vid.muted=true}
       controls();
       if(m.kind==='pdf'||m.kind==='deck')preloadNext(m,s.page||1);
     }else{
@@ -2942,12 +2977,17 @@ W.tv=(body,P)=>{
     else if(c==='back10')vid.currentTime=Math.max(0,vid.currentTime-10);
     else if(c==='fwd10')vid.currentTime=vid.currentTime+10;
   }
-  let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{const s=show();const m=s.kind==='media'&&mediaById(s.id);if(m&&m.kind==='pdf')drawPdf(m.files[0],s.page||1);if(s.kind==='seats')fitTvSeats()},160)}).observe(stage);
+  let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{const s=cur();const m=s.kind==='media'&&mediaById(s.id);if(m&&m.kind==='pdf')drawPdf(m.files[0],s.page||1);if(s.kind==='seats')fitTvSeats()},160)}).observe(stage);
   P.page=d=>page(d);
   P.video=()=>vid;
-  function page(d){const s=show();if(s.kind!=='media')return;const m=mediaById(s.id);if(!m)return;const n=m.kind==='deck'?m.files.length:m.kind==='pdf'?(pageCount[m.files[0]]||1):1;const np=clamp((s.page||1)+d,1,n);if(np!==(s.page||1))setShow({kind:'media',id:m.id,page:np})}
+  function page(d){const s=cur();if(s.kind!=='media')return;const m=mediaById(s.id);if(!m)return;const n=m.kind==='deck'?m.files.length:m.kind==='pdf'?(pageCount[m.files[0]]||1):1;const np=clamp((s.page||1)+d,1,n);if(np!==(s.page||1)){if(preview&&!TVMODE){preview={...preview,page:np};updateAll()}else setShow({kind:'media',id:m.id,page:np})}}
+  function paintPv(){if(TVMODE){pvb.innerHTML='';return}const L=show(),lm=L.kind==='media'?mediaById(L.id):null;
+    if(preview&&splitOn()&&!sameItem(preview,L)){pvb.innerHTML=`<span class="pvtag">미리보기</span><span class="pvlive">TV: ${esc(lm?lm.title:({idle:'대기 화면',seats:'자리 배치',share:'QR',notice:'공지',step:'단계',qr:'접속 QR'}[L.kind]||''))}</span><button class="pri" data-a="send">TV로 보내기</button><button data-a="cancel" class="ghost">취소</button>`}
+    else pvb.innerHTML=splitOn()?'<span class="pvon">● TV 송출 중</span>':'';
+    const vs=$('.vst',ctl);if(vs){if(splitOn()&&liveShown()&&tvStat&&tvStat.id===L.id){vs.textContent=(tvStat.p?'❚❚ ':'▶ ')+fmtT(tvStat.t)+' / '+fmtT(tvStat.d)}else vs.textContent=''}}
+  P.paintPv=paintPv;
   return {update(){
-    const s=show();
+    const s=cur();
     let k=JSON.stringify([s.kind,s.id,s.page]);
     if(s.kind==='idle'||s.kind==='qr')k+=st.title+st.ssid+st.pass+studentURL();
     if(s.kind==='question'){const m=(st.msgs||[]).find(x=>x.id===s.id);k+=m?m.text+m.answer:''}
@@ -2955,8 +2995,10 @@ W.tv=(body,P)=>{
     if(s.kind==='share')k+=(s.title||'')+(s.data||'');
     if(s.kind==='seats')k+=JSON.stringify([st.seats,st.tshape,st.tables,st.title,st.front]);
     if(s.kind==='media'){const m=mediaById(s.id);k+=m?m.title:''}
+    k+=preview?'|pv':'|lv';k+=role;
     if(k!==key){key=k;render()}
-    if(s.seq!==lastSeq){lastSeq=s.seq;if(s.cmd)applyCmd(s)}
+    const L=show();if(L.seq!==lastSeq&&(+L.seq||0)>(+lastSeq||0)){lastSeq=L.seq;if(L.cmd&&liveShown())applyCmd(L)}
+    paintPv();
   }};
 };
 function tvFull(el){const rf=el.requestFullscreen||el.webkitRequestFullscreen;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}if(rf){Promise.resolve(rf.call(el)).catch(()=>document.body.classList.toggle('maxi'))}else document.body.classList.toggle('maxi')}
@@ -2971,7 +3013,7 @@ W.media=(body,P)=>{
     if(b&&b.dataset.a==='del'){confirmDlg(`'${m.title}' 자료를 지울까요?`,()=>api('mediaDel',{id}),'지우기');return}
     if(b&&b.dataset.a==='ren'){const c=openDlg(`<h3>자료 이름</h3><input id="rn" style="width:100%" value="${esc(m.title)}"><div class="acts"><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);c.querySelector('[data-x]').onclick=closeDlg;c.querySelector('[data-ok]').onclick=()=>{api('mediaRename',{id,title:c.querySelector('#rn').value});closeDlg()};return}
     if(b&&(b.dataset.a==='up'||b.dataset.a==='dn')){const ids=st.media.map(x=>x.id),i=ids.indexOf(id),j=i+(b.dataset.a==='up'?-1:1);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];api('mediaOrder',{ids});return}
-    setShow(m.kind==='video'?{kind:'media',id,page:1,cmd:'play'}:{kind:'media',id,page:1});
+    pick(m.kind==='video'?{kind:'media',id,page:1,cmd:'play'}:{kind:'media',id,page:1});
   });
   ul.addEventListener('dragstart',e=>{const li=e.target.closest('li[data-id]');if(!li)return;e.dataTransfer.setData('text/x-lc-media',li.dataset.id);e.dataTransfer.setData('text/plain',mediaById(li.dataset.id)?.title||'');e.dataTransfer.effectAllowed='copy';document.body.classList.add('mdrag')});
   ul.addEventListener('dragend',()=>{document.body.classList.remove('mdrag');$$('.steps .dz,.steps .dt,.steps .db').forEach(x=>x.classList.remove('dz','dt','db'))});
@@ -3019,19 +3061,25 @@ W.music=(body,P)=>{
   const BASE='https://pina-web.github.io/musicplayer/music/',p2=n=>String(n).padStart(2,'0');
   const TR=[...Array.from({length:33},(_,i)=>({id:'p'+(i+1),g:'piano',t:'피아노곡 '+(i+1),a:'요피의 전시음악플레이리스트',u:BASE+'piano-'+p2(i+1)+'.mp3'})),
             ...Array.from({length:6},(_,i)=>({id:'b'+(i+1),g:'ballad',t:'편안한 피아노 발라드 '+(i+1),a:'pinocchia',u:BASE+'ballad-'+p2(i+1)+'.mp3'}))];
-  const M=Object.assign({cur:0,vol:.7,shuf:true,one:false,g:'all'},LS.get('lc.music',{}));
+  /* 분위기: 곡을 분석(빠르기·음의 밝기·장조/단조)해 처음 나눠 둔 값이에요. '분위기 고치기'로 바꿀 수 있어요 */
+  const MOODS={calm:'차분한',emo:'감성적인',bright:'밝고 경쾌한',fun:'신나는',ballad:'발라드'};
+  const AUTO={calm:[6,7,18,23,24,28,30],emo:[2,8,10,11,12,13,14,15,20,22],bright:[3,4,5,9,16,25,26,32],fun:[1,17,19,21,27,29,31,33]};
+  TR.forEach(t=>{if(t.g==='ballad'){t.m='ballad';return}const n=+t.id.slice(1);t.m=Object.keys(AUTO).find(k=>AUTO[k].includes(n))||'calm'});
+  const OV=LS.get('lc.moods',{});TR.forEach(t=>{if(OV[t.id]&&MOODS[OV[t.id]])t.m=OV[t.id]});
+  const M=Object.assign({cur:0,vol:.7,shuf:true,one:false,g:'all'},LS.get('lc.music',{}));if(M.g==='piano')M.g='all';
   const saveM=()=>LS.set('lc.music',{cur:M.cur,vol:M.vol,shuf:M.shuf,one:M.one,g:M.g});
   body.innerHTML=`<div class="mbar"><span class="ic">♪</span><span class="tt">뮤직플레이어</span><button class="sm" data-m="prev" title="이전 곡">⏮</button><button class="sm pp" data-m="play" title="재생/멈춤">▶</button><button class="sm" data-m="next" title="다음 곡">⏭</button><button class="sm ghost" data-m="big" title="크게 보기">크게</button></div>
   <div class="lp"><div class="lp-now"><div class="lp-art">♪</div><div class="lp-info"><div class="lp-t">곡을 골라 주세요</div><div class="lp-a">요피의 전시음악플레이리스트</div></div></div>
    <div class="lp-bar"><span class="lp-e">0:00</span><input type="range" class="lp-seek" min="0" max="1000" value="0" aria-label="재생 위치"><span class="lp-d">0:00</span></div>
    <div class="lp-ctl"><button class="sm ghost lp-sh" data-m="shuf" title="섞어 듣기">섞기</button><button data-m="prev" title="이전 곡">⏮</button><button class="pri lp-pp" data-m="play" title="재생/멈춤">▶</button><button data-m="next" title="다음 곡">⏭</button><button class="sm ghost lp-one" data-m="one" title="한 곡 반복">한곡</button></div>
    <div class="lp-vol"><span>🔈</span><input type="range" class="lp-v" min="0" max="100" aria-label="볼륨"><span>🔊</span></div>
-   <div class="lp-tabs"><button data-g="all">전체 39</button><button data-g="piano">피아노곡 33</button><button data-g="ballad">발라드 6</button></div>
+   <div class="lp-tabs"></div><div class="lp-mood-ed"><button class="sm ghost" data-m="med" title="곡마다 분위기를 바꿔요">분위기 고치기</button></div>
    <ol class="lp-list"></ol></div><audio preload="none"></audio>`;
   body.style.overflow='hidden';
   const au=$('audio',body),mb=$('.mbar',body),lp=$('.lp',body),seek=$('.lp-seek',lp),vol=$('.lp-v',lp),list=$('.lp-list',lp);
   const fmt=x=>{x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-  const pool=()=>TR.map((t,i)=>i).filter(i=>M.g==='all'||TR[i].g===M.g);
+  const pool=()=>TR.map((t,i)=>i).filter(i=>M.g==='all'||TR[i].m===M.g);let medit=false;
+  const tabs=()=>{$('.lp-tabs',lp).innerHTML=`<button data-g="all">전체 ${TR.length}</button>`+Object.entries(MOODS).map(([k,v])=>`<button data-g="${k}">${v} ${TR.filter(t=>t.m===k).length}</button>`).join('')};tabs();
   let hist=[],seeking=false;
   au.volume=M.vol;vol.value=Math.round(M.vol*100);
   function load(i,play){M.cur=clamp(i,0,TR.length-1);saveM();if(TVMODE)return;au.src=TR[M.cur].u;if(play){const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}paint(true)}
@@ -3047,20 +3095,22 @@ W.music=(body,P)=>{
     $('.tt',mb).innerHTML=`${esc(t.t)}<small>${esc(t.a)}</small>`;$('.pp',mb).textContent=playing?'❚❚':'▶';
     $('.lp-t',lp).textContent=t.t;$('.lp-a',lp).textContent=t.a;$('.lp-pp',lp).textContent=playing?'❚❚':'▶';$('.lp-art',lp).classList.toggle('on',playing);
     $('.lp-sh',lp).classList.toggle('on',M.shuf);$('.lp-one',lp).classList.toggle('on',M.one);
-    $$('.lp-tabs button',lp).forEach(b=>b.classList.toggle('on',b.dataset.g===M.g));
+    $$('.lp-tabs button',lp).forEach(b=>b.classList.toggle('on',b.dataset.g===M.g));$('[data-m=med]',lp).classList.toggle('on',medit);
     const d=au.duration||0;$('.lp-d',lp).textContent=fmt(d);$('.lp-e',lp).textContent=fmt(au.currentTime);if(!seeking)seek.value=d?Math.round(au.currentTime/d*1000):0;
-    const lk=M.g+'|'+M.cur+'|'+playing;
-    if(force||lk!==lastList){lastList=lk;list.innerHTML=pool().map(i=>`<li data-i="${i}" class="${i===M.cur?'cur':''}"><span class="n">${i===M.cur&&playing?'♪':TR[i].g==='piano'?i+1:'B'+(i-32)}</span>${esc(TR[i].t)}</li>`).join('');
+    const lk=M.g+'|'+M.cur+'|'+playing+'|'+medit;
+    if(force||lk!==lastList){lastList=lk;list.innerHTML=pool().map(i=>`<li data-i="${i}" class="${i===M.cur?'cur':''}"><span class="n">${i===M.cur&&playing?'♪':TR[i].g==='piano'?i+1:'B'+(i-32)}</span><span class="lt">${esc(TR[i].t)}</span>${medit?`<select class="msel" data-i="${i}">${Object.entries(MOODS).map(([k,v])=>`<option value="${k}" ${TR[i].m===k?'selected':''}>${v}</option>`).join('')}</select>`:`<span class="mt m-${TR[i].m}">${MOODS[TR[i].m]}</span>`}</li>`).join('');
       const c=$('.cur',list);if(c&&force)c.scrollIntoView({block:'nearest'})}
     if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:t.a,album:'leather class'})}catch(e){}}
   }
   const onBtn=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
     if(m==='big'){musicMini(false);return}
     if(m==='play')toggle();if(m==='next')go(1);if(m==='prev'){if(au.currentTime>4){au.currentTime=0}else go(-1)}
+    if(m==='med'){medit=!medit;paint(true)}
     if(m==='shuf'){M.shuf=!M.shuf;saveM();paint()}if(m==='one'){M.one=!M.one;saveM();paint()}
-    if(b.dataset.g){M.g=b.dataset.g;saveM();paint(true)}};
+    if(b.dataset.g){M.g=b.dataset.g;hist=[];saveM();paint(true);if(!au.paused&&M.g!=='all'&&TR[M.cur].m!==M.g)go(1)}};
   mb.addEventListener('click',onBtn);lp.addEventListener('click',onBtn);
-  list.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;if(i===M.cur&&au.src){toggle();return}hist.push(M.cur);load(i,true)});
+  list.addEventListener('change',e=>{const sl=e.target.closest('.msel');if(!sl)return;const t=TR[+sl.dataset.i];t.m=sl.value;OV[t.id]=sl.value;LS.set('lc.moods',OV);tabs();paint(true)});
+  list.addEventListener('click',e=>{if(e.target.closest('select'))return;const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;if(i===M.cur&&au.src){toggle();return}hist.push(M.cur);load(i,true)});
   seek.addEventListener('input',()=>{seeking=true;const d=au.duration||0;$('.lp-e',lp).textContent=fmt(seek.value/1000*d)});
   seek.addEventListener('change',()=>{const d=au.duration||0;if(d)au.currentTime=seek.value/1000*d;seeking=false});
   vol.addEventListener('input',()=>{M.vol=vol.value/100;au.volume=M.vol;saveM()});
@@ -3238,7 +3288,7 @@ function shareDlg(m){
   c.querySelector('[data-ok]').onclick=()=>{const v=L.value.trim();if(!v){toast('링크나 글을 넣어 주세요');return}if(new TextEncoder().encode(v).length>1400){toast('글이 너무 길어요. 조금 줄여 주세요');return}save();setShow({kind:'share',title:T.value.trim(),data:v});closeDlg();toast('TV에 QR을 띄웠어요')};
 }
 function showMedia(m){setShow(m.kind==='video'?{kind:'media',id:m.id,page:1,cmd:'play'}:{kind:'media',id:m.id,page:1})}
-function goStep(i){api('cur',{cur:i});const t=st.steps[i];const m=t&&t.media&&mediaById(t.media);if(m)showMedia(m)}
+function goStep(i){api('cur',{cur:i});const t=st.steps[i];const m=t&&t.media&&mediaById(t.media);if(m)pick(m.kind==='video'?{kind:'media',id:m.id,page:1,cmd:'play'}:{kind:'media',id:m.id,page:1})}
 function stepEdit(){
   let s=JSON.parse(JSON.stringify(st.steps||[]));
   const opts=sel=>`<option value="">— 자료 없음 —</option>`+(st.media||[]).map(m=>`<option value="${esc(m.id)}" ${m.id===sel?'selected':''}>${esc(m.title)}</option>`).join('');
@@ -3319,6 +3369,19 @@ W.timer=(body,P)=>{
 
 
 
+
+/* ---------- 새로고침: 패널 하나만 / 전체 ---------- */
+function refreshPanel(t){
+  const old=panels.get(t);if(!old)return;
+  (old.timers||[]).forEach(id=>clearInterval(id));
+  old.el.querySelectorAll('audio,video').forEach(m=>{try{m.pause();m.removeAttribute('src');m.load()}catch(e){}});
+  if(t==='music')$$('#mmini .mbar').forEach(x=>{try{x.querySelectorAll('audio').forEach(a=>a.pause())}catch(e){}x.remove()});
+  if(t==='tv'){const v=old.video&&old.video();if(v){try{v.pause()}catch(e){}}}
+  old.el.remove();const np=makePanel(t);panels.set(t,np);arrange();
+  try{np.w&&np.w.update&&np.w.update()}catch(e){}
+  updateAll();flash(t);toast(`${TYPES[t][0]}을(를) 새로고침했어요`);
+}
+function refreshAll(){try{if(RC)RC.postMessage({t:'reload'})}catch(e){}setTimeout(()=>location.reload(),150)}
 function boardMini(on){
   if(on){const sd=(layout.side||[]).find(x=>x.type==='board'),fr=layout.free&&layout.free.board;
     layout.boardPrev={side:sd?{...sd}:null,free:fr?{...fr}:null};
@@ -3379,11 +3442,13 @@ function timerSetup(){
 /* ---------- 패널 배치: TV + 옆에 고정한 패널(경계선으로 크기 나눔) + 아래 바(누르면 팝업) ---------- */
 function makePanel(type){
   const el=document.createElement('div');el.className='panel hid '+type;el.dataset.id=type;
-  el.innerHTML=`<div class="pbox"><div class="ph"><span class="pt">${esc(TYPES[type][0])}</span><span class="pa"></span><span class="pw"><button class="ghost" data-w="mini" title="재생 버튼만 긴 바로">미니</button><button class="ghost" data-w="pair" title="위 패널과 가로로 나란히 / 다시 위아래로">나란히</button><button class="ghost" data-w="min" title="아래 바로 접기">접기</button><button data-w="pin" title="TV 옆에 고정">옆에 고정</button><button class="ghost" data-w="close" title="닫기">닫기</button></span></div><div class="pb"></div></div><div class="fg" title="끌어서 옮기기"><span>⠿ ${esc(TYPES[type][0])}</span><button class="ghost" data-f="lock" title="이 자리에 고정 / 풀기">고정</button><button class="ghost" data-f="hide" title="패널 숨기기">숨김</button></div><div class="frz" title="끌어서 크기 조절"></div>`;
+  el.innerHTML=`<div class="pbox"><div class="ph"><span class="pt">${esc(TYPES[type][0])}</span><span class="pa"></span><span class="pw"><button class="ghost" data-w="mini" title="재생 버튼만 긴 바로">미니</button><button class="ghost" data-w="pair" title="위 패널과 가로로 나란히 / 다시 위아래로">나란히</button><button class="ghost" data-w="rf" title="이 패널만 새로고침">↻</button><button class="ghost" data-w="min" title="아래 바로 접기">접기</button><button data-w="pin" title="TV 옆에 고정">옆에 고정</button><button class="ghost" data-w="close" title="닫기">닫기</button></span></div><div class="pb"></div></div><div class="fg" title="끌어서 옮기기"><span>⠿ ${esc(TYPES[type][0])}</span><button class="ghost" data-f="lock" title="이 자리에 고정 / 풀기">고정</button><button class="ghost" data-f="hide" title="패널 숨기기">숨김</button></div><div class="frz" title="끌어서 크기 조절"></div>`;
   const P={el,id:type,type,actions(html,fn){const pa=el.querySelector('.pa');pa.innerHTML=html;pa.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a)fn(b.dataset.a,b)})}};
-  P.w=W[type]($('.pb',el),P);
+  P.timers=[];const _si=window.setInterval;window.setInterval=(f,ms,...a)=>{const id=_si(f,ms,...a);P.timers.push(id);return id};
+  try{P.w=W[type]($('.pb',el),P)}finally{window.setInterval=_si}
   el.querySelector('.pw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.w;
     if(w==='close'){popup=null;arrange()}
+    if(w==='rf'){refreshPanel(type);return}
     if(w==='pin'){if(!layout.side.some(x=>x.type===type))layout.side.push({type,h:1});popup=null;saveLayout();arrange()}
     if(w==='min'){if(isFree()){if(type!=='tv')delete layout.free[type]}else layout.side=layout.side.filter(x=>x.type!==type);saveLayout();arrange()}
     if(w==='pair'){const x=layout.side.find(x=>x.type===type);if(x){x.pair=!x.pair;saveLayout();arrange()}}
@@ -3569,11 +3634,14 @@ function openTvWindow(){
   /* 처음 한 번: 화면 정보 권한을 받아 두면 TV 쪽으로 창을 옮겨 줘요 */
   if(!e&&window.getScreenDetails){getScreenDetails().then(sd=>{tvExt=extScreen(sd);if(tvExt&&w&&!w.closed){try{w.moveTo(tvExt.availLeft,tvExt.availTop);w.resizeTo(tvExt.availWidth,tvExt.availHeight)}catch(err){}}}).catch(()=>{})}
 }
-setInterval(()=>{if(TVMODE){if(RC)RC.postMessage({t:'hb'})}else setRole(Date.now()-tvBeat<3000?'remote':'display')},1000);
+setInterval(()=>{if(TVMODE){if(RC){const tp=panels.get('tv'),v=tp&&tp.video&&tp.video();RC.postMessage({t:'hb',v:v?{p:v.paused,t:v.currentTime,d:v.duration||0,id:show().id}:null})}}else{const on=Date.now()-tvBeat<3000;setRole(on?'remote':'display');if(!on&&preview){preview=null;updateAll()}const tp=panels.get('tv');if(tp&&tp.paintPv)tp.paintPv()}},1000);
+let stEv=0;
 window.addEventListener('storage',async e=>{
   if(e.key!=='lc.state'||!e.newValue)return;
-  let ns;try{ns=JSON.parse(e.newValue)}catch(_){return}
+  let ns;try{ns=JSON.parse(e.newValue)}catch(_){return}const my=++stEv;
   for(const m of ns.media||[])for(const f of m.files||[])if(!urls[f]){try{const v=await IDB.get('files',f);if(v)urls[f]=URL.createObjectURL(v)}catch(_){}}
+  if(my!==stEv)return;
+  if(st&&st.show&&ns.show&&(+ns.show.seq||0)<(+st.show.seq||0))ns.show=st.show;
   st=ns;if(TVMODE)await loadBuiltins();updateAll();
 });
 if(TVMODE){
@@ -3599,6 +3667,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.menuw'))$('#m
 if(0)$('#ipadB').onclick=()=>{$('#menu').classList.add('hidden');$('#pinchip').click()};
 $('#pinchip').onclick=()=>{const u=studentURL().replace(/\/s$/,'/?pin='+pin);const c=openDlg(`<h3>아이패드·폰으로 강사 화면 열기</h3><p class="fine">같은 와이파이에 연결한 뒤 카메라로 찍으면 PIN 없이 바로 열려요. 이 QR은 수강생에게 보여 주지 마세요.</p><div style="width:min(240px,70vw);margin:10px auto">${qrSvg(u)}</div><p class="fine" style="text-align:center;word-break:break-all">${esc(u.replace(/\?pin=.*/,''))} · PIN ${esc(pin)}</p><div class="acts"><button class="pri" data-x>닫기</button></div>`);c.querySelector('[data-x]').onclick=closeDlg};
 $('#tvOut').onclick=openTvWindow;
+$('#rfB').onclick=refreshAll;
 $('#freeB').onclick=()=>{$('#menu').classList.add('hidden');if(layout.mode==='free'){layout.mode='auto';saveLayout();arrange();toast('자동 정렬로 돌아왔어요')}else{toFree();toast('자유 배치예요. 패널 위 ⠿를 끌어 옮기고, 오른쪽 아래 모서리로 크기를 바꿔요')}freeMenuPaint()};
 $('#lockAll').onclick=()=>{$('#menu').classList.add('hidden');if(!layout.free)return;const all=Object.values(layout.free).every(f=>f.lock);for(const f of Object.values(layout.free))f.lock=!all;saveLayout();arrange();toast(all?'고정을 모두 풀었어요':'모든 패널을 지금 자리에 고정했어요');freeMenuPaint()};
 $('#menuB').addEventListener('click',freeMenuPaint);
@@ -3611,7 +3680,7 @@ $('#ttl').onclick=()=>{if(!st)return;const c=openDlg(`<h3>수업 제목</h3><inp
 const RC=('BroadcastChannel' in window)?new BroadcastChannel('leatherclass-remote'):null;
 const NEXT=['PageDown','ArrowRight','ArrowDown','Enter','n','N'],PREV=['PageUp','ArrowLeft','ArrowUp','Backspace','p','P'];
 let blackSaved=null;
-function curVideoPaused(tv){if(role==='display'){const v=tv&&tv.video();return v?v.paused:true}return show().cmd!=='play'&&show().cmd!=='restart'}
+function curVideoPaused(tv){if(role==='display'){const v=tv&&tv.video();return v?v.paused:true}if(tvStat&&tvStat.id===show().id)return tvStat.p;return show().cmd!=='play'&&show().cmd!=='restart'}
 function gotoMedia(d){
   const list=st.media||[];if(!list.length)return false;
   const s=show();let i=s.kind==='media'?list.findIndex(m=>m.id===s.id):-1;
@@ -3629,7 +3698,7 @@ function remoteKey(k,shift){
   }
   if(k==='F5'||k===' '&&s.kind==='media'&&mediaById(s.id)?.kind==='video'){
     const m=s.kind==='media'&&mediaById(s.id);
-    if(m&&m.kind==='video'){setShow({...s,cmd:curVideoPaused(tv)?'play':'pause'})}
+    if(m&&m.kind==='video'){const c=curVideoPaused(tv)?'play':'pause';if(splitOn())sendLiveCmd(c);else setShow({...s,cmd:c})}
     else if(!TVMODE&&tv)tvFull($('.bezel',tv.el));
     return;
   }
@@ -3642,7 +3711,8 @@ function remoteKey(k,shift){
   }
   gotoMedia(d);
 }
-if(RC&&!TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='key')remoteKey(x.k,x.shift);if(x.t==='hb'){const was=Date.now()-tvBeat<3000;tvBeat=Date.now();if(!was)setRole('remote')}};
+if(RC&&TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='reload'){location.reload();return}if(x.t==='cmd'&&x.s&&st){if((+x.s.seq||0)>(+(st.show&&st.show.seq)||0)){st.show=x.s;updateAll()}}};
+if(RC&&!TVMODE)RC.onmessage=e=>{const x=e.data||{};if(x.t==='key')remoteKey(x.k,x.shift);if(x.t==='hb'){const was=Date.now()-tvBeat<3000;tvBeat=Date.now();tvStat=x.v||null;if(!was){setRole('remote');updateAll()}}};
 const RKEYS=new Set([...NEXT,...PREV,' ','b','B','.','w','W','F5']);
 document.addEventListener('keydown',e=>{
   if(TVMODE){
