@@ -507,7 +507,7 @@ p.querySelector('.next').onclick=()=>{setPlay(false);go(o.n<S.length?o.n+1:1)};
 ol.onclick=e=>{const b=e.target.closest('button');if(b){setPlay(false);go(+b.dataset.i)}};
 o.start=()=>{o.active=true;setPlay(true);go(1)};o.stop=()=>{o.active=false;clearTimeout(o.t)};o.sec=p.closest('section').id;
 go(1);players.push(o)});
-const items=['뒷판 겉·안 가죽 2장','앞판 가죽 1장','맥세이프 철판(또는 링 시트)','본드·본드칼','알파벳 아크릴판','나무막대','치즐 또는 원형펀치','나무망치','고무판','바늘 1개','왁스실 1m','쪽가위','면봉','토코놀','슬리커 또는 캔버스천'];
+const items=['앞뒤로 붙여진 뒷판 가죽','앞판 가죽','본드·본드칼','알파벳 아크릴판','나무막대','치즐 또는 원형펀치','나무망치','고무판','바늘 1개','왁스실 1m','쪽가위','면봉','토코놀','슬리커 또는 캔버스천'];
 document.getElementById('ck').innerHTML=items.map((t,i)=>`<li><label><input type="checkbox" id="c${i}"> ${t}</label></li>`).join('');
 const secs=[...document.querySelectorAll('main section')],links=[...document.querySelectorAll('#nav a')];
 function route(){let id=location.hash.slice(1);if(!secs.some(s=>s.id===id))id='intro';
