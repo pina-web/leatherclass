@@ -2977,7 +2977,7 @@ W.tv=(body,P)=>{
     if(s.kind==='media'){
       const m=mediaById(s.id);if(!m){stage.innerHTML='<div class="idle"><div class="s">자료를 찾을 수 없어요</div></div>';nm.textContent='';ctl.innerHTML='';return}
       nm.textContent=m.title;
-      if(m.kind==='html'){const pg=clamp(s.page||1,1,TB_PAGES.length),u=mediaURL(m.files[0])+'?tv=1'+(role==='remote'?'&nop=1':'')+'#'+TB_PAGES[pg-1].id;let fr=$('iframe.tbf',stage);if(fr&&fr.dataset.id===m.id&&fr.dataset.r===role){if(fr.dataset.u!==u){fr.dataset.u=u;fr.src=u}}else{stage.innerHTML=`<iframe class="tbf" data-id="${esc(m.id)}" data-r="${role}" data-u="${u}" src="${u}" allow="autoplay; fullscreen" style="width:100%;height:100%;border:0;background:#fff"></iframe>`}}
+      if(m.kind==='html'){const pg=clamp(s.page||1,1,TB_PAGES.length),u=mediaURL(m.files[0])+'?tv=1'+(m.id==='bi-tb2'?'&v=chisel':'')+(role==='remote'?'&nop=1':'')+'#'+TB_PAGES[pg-1].id;let fr=$('iframe.tbf',stage);if(fr&&fr.dataset.id===m.id&&fr.dataset.r===role){if(fr.dataset.u!==u){fr.dataset.u=u;fr.src=u}}else{stage.innerHTML=`<iframe class="tbf" data-id="${esc(m.id)}" data-r="${role}" data-u="${u}" src="${u}" allow="autoplay; fullscreen" style="width:100%;height:100%;border:0;background:#fff"></iframe>`}}
       else if(m.kind==='pdf'){stage.innerHTML='<div class="idle"><div class="s">불러오는 중…</div></div>';drawPdf(m.files[0],s.page||1)}
       else if(m.kind==='deck'||m.kind==='image'){const f=m.files[clamp((s.page||1)-1,0,m.files.length-1)];stage.innerHTML=`<img alt="" src="${mediaURL(f)}">`}
       else if(m.files.some(f=>!urls[f])){stage.innerHTML=`<div class="tvmsg"><b>자료를 불러오는 중이에요…</b><span>${esc(m.title)}</span><small>계속 안 나오면 이 컴퓨터에서 자료를 다시 넣거나, 오프라인 버전은 압축을 푼 폴더에서 index.html을 열어 주세요.</small></div>`;m.files.filter(f=>!urls[f]).forEach(f=>{try{if(RC)RC.postMessage({t:'need',f})}catch(e){}})}
@@ -3278,7 +3278,8 @@ function seatSetup(){
 
 W.lesson=(body,P)=>{
   body.innerHTML=`<ol class="steps"></ol>`;
-  P.actions(`<button class="sm" data-a="prev">이전</button><button class="sm" data-a="next">다음</button><button class="sm" data-a="tv">TV</button><button class="sm ghost" data-a="ed">편집</button>`,a=>{
+  P.actions(`<button class="sm" data-a="prev">이전</button><button class="sm" data-a="next">다음</button><button class="sm" data-a="tv">TV</button><button class="sm ghost" data-a="ver" title="원형펀치·홈질 ↔ 치즐·새들 스티치 버전 바꾸기">${st.lessonVer==='chisel'?'치즐 버전':'원형펀치 버전'}</button><button class="sm ghost" data-a="ed">편집</button>`,a=>{
+    if(a==='ver'){const nv=st.lessonVer==='chisel'?'punch':'chisel';if(!confirm((nv==='chisel'?'치즐·새들 스티치':'원형펀치·홈질')+' 버전으로 강의 내용을 바꿀까요?'))return;st.lessonVer=nv;api('steps',{steps:lessonPreset(nv==='chisel'?'chisel':undefined)});goStep(0);const vb=$('[data-a=ver]',P.el||document);if(vb)vb.textContent=nv==='chisel'?'치즐 버전':'원형펀치 버전';return}
     if(a==='prev'&&st.cur>0)goStep(st.cur-1);
     if(a==='next'&&st.cur<st.steps.length-1)goStep(st.cur+1);
     if(a==='tv'){const t=st.steps[st.cur];const m=t&&t.media&&mediaById(t.media);if(m)showMedia(m,t.page);else setShow({kind:'step'})}
@@ -3326,7 +3327,7 @@ function goStep(i){api('cur',{cur:i});const t=st.steps[i];const m=t&&t.media&&me
 function stepEdit(){
   let s=JSON.parse(JSON.stringify(st.steps||[]));
   const opts=sel=>`<option value="">— 자료 없음 —</option>`+(st.media||[]).map(m=>`<option value="${esc(m.id)}" ${m.id===sel?'selected':''}>${esc(m.title)}</option>`).join('');
-  const c=openDlg(`<h3>강의 내용 편집</h3><p class="fine">단계마다 자료함의 자료를 붙여 두면, 그 단계를 누를 때 TV에 바로 떠요. 분을 적으면 타이머가 단계별로 시간을 재요.</p><div id="se"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button data-a="add">+ 단계 추가</button><button data-a="pick">+ 자료함에서 불러오기</button><button data-a="preset" title="맥세이프 카드지갑 교재 순서로 바꾸기">맥세이프 교재 순서 불러오기</button></div><p class="fine" id="sm"></p><div class="acts"><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);
+  const c=openDlg(`<h3>강의 내용 편집</h3><p class="fine">단계마다 자료함의 자료를 붙여 두면, 그 단계를 누를 때 TV에 바로 떠요. 분을 적으면 타이머가 단계별로 시간을 재요.</p><div id="se"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button data-a="add">+ 단계 추가</button><button data-a="pick">+ 자료함에서 불러오기</button><button data-a="preset">원형펀치·홈질 버전 불러오기</button><button data-a="preset2">치즐·새들 스티치 버전 불러오기</button></div><p class="fine" id="sm"></p><div class="acts"><button data-x>취소</button><button class="pri" data-ok>저장</button></div>`);
   const box=c.querySelector('#se'),sm=c.querySelector('#sm');
   const sumT=()=>{const t=s.reduce((a,x)=>a+(+x.min||0),0);sm.textContent=t?`단계 시간 합계 ${t}분${st.classMin?` · 총 수업시간 ${st.classMin}분`:''}`:''};
   const sync=()=>{$$('.stepE',box).forEach((d,i)=>{s[i].title=d.querySelector('input').value;s[i].body=d.querySelector('textarea').value;s[i].media=d.querySelector('select').value;s[i].min=clamp(parseInt(d.querySelector('.mi').value)||0,0,600)});sumT()};
@@ -3335,7 +3336,8 @@ function stepEdit(){
   box.addEventListener('input',sync);box.addEventListener('change',sync);
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sync();const i=+b.closest('.stepE').dataset.i,a=b.dataset.a;
     if(a==='rm')s.splice(i,1);if(a==='up'&&i>0)[s[i-1],s[i]]=[s[i],s[i-1]];if(a==='dn'&&i<s.length-1)[s[i+1],s[i]]=[s[i],s[i+1]];draw()});
-  c.querySelector('[data-a=preset]').onclick=()=>{s=lessonPreset();draw();toast('교재 순서를 넣었어요. 저장을 눌러야 반영돼요')};
+  c.querySelector('[data-a=preset2]').onclick=()=>{s=lessonPreset('chisel');st.lessonVer='chisel';draw();toast('치즐·새들 스티치 버전 순서를 넣었어요. 저장을 눌러야 반영돼요')};
+  c.querySelector('[data-a=preset]').onclick=()=>{s=lessonPreset();st.lessonVer='punch';draw();toast('교재 순서를 넣었어요. 저장을 눌러야 반영돼요')};
   c.querySelector('[data-a=add]').onclick=()=>{sync();s.push({title:'',body:''});draw();const ins=$$('.stepE input:not(.mi)',box);ins[ins.length-1].focus()};
   c.querySelector('[data-a=pick]').onclick=()=>{sync();
     if(!(st.media||[]).length){toast('자료함이 비어 있어요');return}
@@ -3680,9 +3682,10 @@ function notify(){
 function flash(type){for(const p of panels.values())if(p.type===type){p.el.classList.remove('flash');void p.el.offsetWidth;p.el.classList.add('flash')}const d=$(`#dock .dk[data-t="${type}"]`);if(d){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')}}
 
 /* leather class 기본 교육자료 영상 (파일 안에 내장) */
-const TB_PAGES=[{id:'wait',t:'대기 화면'},{id:'intro',t:'수업 안내'},{id:'basic',t:'가죽과 도구'},{id:'sew',t:'바느질과 각인'},{id:'video',t:'전체 과정 영상'},{id:'process',t:'제작 순서'},{id:'thread',t:'① 바늘에 실 끼우기'},{id:'stitch',t:'② 홈질'},{id:'finish',t:'③ 실 마무리'},{id:'edge',t:'④ 토코놀'},{id:'stamp',t:'⑤ 알파벳 각인'},{id:'punch',t:'⑥ 원형펀치'},{id:'check',t:'준비물'},{id:'done',t:'완성'}];
+const TB_PAGES=[{id:'wait',t:'대기 화면'},{id:'intro',t:'수업 안내'},{id:'basic',t:'가죽과 도구'},{id:'sew',t:'바느질과 각인'},{id:'video',t:'전체 과정 영상'},{id:'process',t:'제작 순서'},{id:'thread',t:'① 바늘에 실 끼우기'},{id:'stitch',t:'② 홈질'},{id:'saddle',t:'② 새들 스티치'},{id:'finish',t:'③ 실 마무리'},{id:'edge',t:'④ 토코놀'},{id:'stamp',t:'⑤ 알파벳 각인'},{id:'punch',t:'⑥ 원형펀치'},{id:'chisel',t:'⑥ 치즐'},{id:'check',t:'준비물'},{id:'done',t:'완성'}];
 const BUILTIN=[
-  {id:'bi-tb',kind:'html',title:'맥세이프 카드지갑 강의 교재',file:'bi-tb.html',src:'docs/textbook.html'},
+  {id:'bi-tb',kind:'html',title:'맥세이프 카드지갑 강의 교재 (원형펀치·홈질 버전)',file:'bi-tb.html',src:'docs/textbook.html'},
+  {id:'bi-tb2',kind:'html',title:'맥세이프 카드지갑 강의 교재 (치즐·새들 스티치 버전)',file:'bi-tb2.html',src:'docs/textbook.html'},
   {id:'bi-m1',title:'① 바늘에 실 끼우기 (모션그래픽)',file:'bi-m1.mp4',src:'videos/tech-m1.mp4'},
   {id:'bi-m2a',title:'② 가죽 바느질 — 홈질 (모션그래픽)',file:'bi-m2a.mp4',src:'videos/tech-m2a.mp4'},
   {id:'bi-m3',title:'③ 실 마무리 — 되돌아박기 (모션그래픽)',file:'bi-m3.mp4',src:'videos/tech-m3.mp4'},
@@ -3693,21 +3696,24 @@ const BUILTIN=[
 ];
 
 /* 맥세이프 카드지갑 강의 교재 순서 (교재 PDF 쪽수 + 모션그래픽 + 원형펀치 버전 제작과정 영상) */
-function lessonPreset(){return [
-  {title:'잠시 후 강의가 시작됩니다',body:'자리에 앉아 주세요.',media:'bi-tb',page:1,min:0},
-  {title:'수업 안내 — 오늘 만들 것',body:'맥세이프 카드지갑을 만들어요.',media:'bi-tb',page:2,min:5},
-  {title:'준비물 확인',body:'자리마다 준비물이 다 있는지 확인해요.',media:'bi-tb',page:13,min:5},
-  {title:'기초 이론 1 — 가죽공예와 도구',body:'타공 도구별 바느질 모양과 기본 도구를 알아봐요.',media:'bi-tb',page:3,min:5},
-  {title:'기초 이론 2 — 바느질과 알파벳 각인',body:'바느질의 종류와 알파벳 각인. 우리는 홈질로 꿰매요.',media:'bi-tb',page:4,min:5},
-  {title:'제작 과정 한눈에 보기 (원형펀치 버전)',body:'오늘 만들 과정을 영상으로 먼저 봐요.',media:'bi-punch',min:5},
-  {title:'제작 순서 안내 — 한눈에 정리해 봐요',body:'철판 붙이기 → 뒷판 안 덮기 → 각인 → 앞판 본드칠 → 합치기 → 구멍 → 바느질 → 마무리 → 토코놀',media:'bi-tb',page:6,min:3},
-  {title:'3. 앞판에 알파벳 각인',body:'나무막대 위를 망치로 내리쳐요. 너무 세게 내리치지 말고, 사전에 연습을 통해 깊이감을 익혀요.',media:'bi-tb',page:11,min:10},
-  {title:'6. 바느질 구멍 내기 — 원형펀치',body:'가장자리 3mm 안쪽 선을 치즐로 찍고, 찍힌 자리마다 고무판 위에서 원형펀치로.',media:'bi-tb',page:12,min:15},
-  {title:'7-1. 바늘에 실 끼우기',body:'실 끝을 바늘로 찔러 꿰어 고정해요. 실은 약 1m.',media:'bi-tb',page:7,min:5},
-  {title:'7-2. 홈질로 꿰매기',body:'구멍을 하나씩, 위로 아래로 번갈아 꿰매요.',media:'bi-tb',page:8,min:5},
-  {title:'7-4. 실 마무리 — 되돌아박기',body:'같은 구멍으로 2~3칸 되돌아 박고, 바짝 잘라 본드를 콕.',media:'bi-tb',page:9,min:5},
-  {title:'8. 옆면 토코놀 정리',body:'토코놀을 바른 뒤 면봉의 나무 대 부분으로 문질러 주면 광이 납니다. 토코놀을 바를 때는 조금씩만 발라요(너무 많이 바르면 앞면에 얼룩이 질 수 있어요.)',media:'bi-tb',page:10,min:10},
-  {title:'완성 · 정리',body:'완성한 카드지갑을 휴대폰에 붙여 봐요.',media:'bi-tb',page:14,min:2}
+const tbp=id=>TB_PAGES.findIndex(x=>x.id===id)+1;
+function lessonPreset(ver){const C=ver==='chisel',T=C?'bi-tb2':'bi-tb';return [
+  {title:'잠시 후 강의가 시작됩니다',body:'자리에 앉아 주세요.',media:T,page:tbp('wait'),min:0},
+  {title:'수업 안내 — 오늘 만들 것',body:'맥세이프 카드지갑을 만들어요.',media:T,page:tbp('intro'),min:5},
+  {title:'준비물 확인',body:'자리마다 준비물이 다 있는지 확인해요.',media:T,page:tbp('check'),min:5},
+  {title:'기초 이론 1 — 가죽공예와 도구',body:C?'타공 도구별 바느질 모양. 우리는 치즐을 써요.':'타공 도구별 바느질 모양. 우리는 원형펀치를 써요.',media:T,page:tbp('basic'),min:5},
+  {title:'기초 이론 2 — 바느질과 알파벳 각인',body:C?'바느질의 종류와 알파벳 각인. 우리는 새들 스티치로 꿰매요.':'바느질의 종류와 알파벳 각인. 우리는 홈질로 꿰매요.',media:T,page:tbp('sew'),min:5},
+  {title:C?'제작 과정 한눈에 보기 (치즐 버전)':'제작 과정 한눈에 보기 (원형펀치 버전)',body:'오늘 만들 과정을 영상으로 먼저 봐요.',media:C?'bi-chisel':'bi-punch',min:5},
+  {title:'제작 순서 안내 — 한눈에 정리해 봐요',body:C?'각인 → 앞판 본드칠 → 합치기 → 선 긋기 → 치즐로 구멍 → 새들 스티치 → 마무리 → 토코놀':'각인 → 앞판 본드칠 → 합치기 → 선 긋기 → 구멍 간격 표시 → 원형펀치 → 홈질 → 마무리 → 토코놀',media:T,page:tbp('process'),min:3},
+  {title:'3. 앞판에 알파벳 각인',body:'나무막대 위를 망치로 내리쳐요. 너무 세게 내리치지 말고, 사전에 연습을 통해 깊이감을 익혀요.',media:T,page:tbp('stamp'),min:10},
+  C?{title:'6. 바느질 구멍 내기 — 치즐',body:'고무판 위에서 바느질 선을 따라 치즐을 세우고 고무망치로 톡톡.',media:T,page:tbp('chisel'),min:15}
+   :{title:'6. 바느질 구멍 내기 — 원형펀치',body:'치즐로 구멍 간격을 표시하고, 표시한 자리마다 고무판 위에서 원형펀치로.',media:T,page:tbp('punch'),min:15},
+  {title:'7-1. 바늘에 실 끼우기',body:C?'실 양 끝에 바늘을 하나씩 끼워요.':'실 끝을 바늘로 찔러 꿰어 고정해요.',media:T,page:tbp('thread'),min:5},
+  C?{title:'7-2. 새들 스티치로 꿰매기',body:'한 구멍에 두 바늘을 엇갈려 넣으며 꿰매요.',media:T,page:tbp('saddle'),min:25}
+   :{title:'7-2. 홈질로 꿰매기',body:'구멍을 하나씩, 위로 아래로 번갈아 꿰매요.',media:T,page:tbp('stitch'),min:15},
+  {title:'7-4. 실 마무리 — 되돌아박기',body:'같은 구멍으로 2~3칸 되돌아 박고, 바짝 잘라 본드를 콕.',media:T,page:tbp('finish'),min:5},
+  {title:'8. 옆면 토코놀 정리',body:'토코놀을 바른 뒤 면봉의 나무 대 부분으로 문질러 주면 광이 납니다. 토코놀을 바를 때는 조금씩만 발라요(너무 많이 바르면 앞면에 얼룩이 질 수 있어요.)',media:T,page:tbp('edge'),min:10},
+  {title:'완성 · 정리',body:'완성한 카드지갑을 휴대폰에 붙여 봐요.',media:T,page:tbp('done'),min:2}
 ]}
 async function loadBuiltins(){
   const off=new Set(st.builtinOff||[]);
@@ -3720,9 +3726,9 @@ async function loadBuiltins(){
   }
   const bix=id=>{const i=BUILTIN.findIndex(b=>b.id===id);return i<0?999:i};
   st.media.sort((a,b)=>(b.builtin?1:0)-(a.builtin?1:0)||(a.builtin&&b.builtin?bix(a.id)-bix(b.id):0));
-  if(!TVMODE&&st.lessonPreset!=='magsafe12'){
-    if(!['kids1','magsafe1','magsafe2','magsafe3','magsafe4','magsafe5','magsafe6','magsafe7','magsafe8','magsafe9','magsafe10','magsafe11'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
-    st.media=st.media.filter(x=>!['bi-textbook','bi-m5','bi-m4','bi-m2b'].includes(x.id));st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe12';if(!st.classMin)st.classMin=125;persist();
+  if(!TVMODE&&st.lessonPreset!=='magsafe13'){
+    if(!['kids1','magsafe1','magsafe2','magsafe3','magsafe4','magsafe5','magsafe6','magsafe7','magsafe8','magsafe9','magsafe10','magsafe11','magsafe12'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
+    st.media=st.media.filter(x=>!['bi-textbook','bi-m5','bi-m4','bi-m2b'].includes(x.id));st.lessonVer='punch';st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe13';if(!st.classMin)st.classMin=125;persist();
   }
 }
 
