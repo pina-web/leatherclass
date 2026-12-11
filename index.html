@@ -3724,7 +3724,7 @@ async function loadBuiltins(){
   const bix=id=>{const i=BUILTIN.findIndex(b=>b.id===id);return i<0?999:i};
   st.media.sort((a,b)=>(b.builtin?1:0)-(a.builtin?1:0)||(a.builtin&&b.builtin?bix(a.id)-bix(b.id):0));
   if(!TVMODE&&st.lessonPreset!=='magsafe1'){
-    try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}
+    if(st.lessonPreset!=='kids1'){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
     st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe1';if(!st.classMin)st.classMin=125;persist();
   }
 }
