@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(/[?&]tv(=|&|$)/.test(location.search))document.documentElement.classList.add('tv')</script>
+<style>html.tv header.top,html.tv nav.menu{display:none}html.tv main section{visibility:hidden}html.tv main section.fit{visibility:visible}</style>
 <title>가죽 맥세이프 카드지갑 강의 교재</title>
 <meta name="claude:search" content="가죽공예 수업용 맥세이프 카드지갑 만들기 교재입니다. 메뉴에서 기초 이론, 제작 순서, 실 끼우기·바느질·실 마무리·토코놀·알파벳 각인·원형펀치 사용법을 고르면 단계별 모션 그림으로 볼 수 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -538,8 +540,8 @@ html.tv .ck label{font-size:22px}html.tv ul.dot{font-size:24px}
 (function(){
 var q=new URLSearchParams(location.search);if(q.has('tv'))document.documentElement.classList.add('tv');
 var ids=function(){return [].map.call(document.querySelectorAll('main section'),function(x){return x.id})};
-function fit(){if(!document.documentElement.classList.contains('tv'))return;var s=document.querySelector('main section.show');if(!s)return;var z=Math.min(innerWidth/1600,innerHeight/s.offsetHeight);var x=(innerWidth-1600*z)/2,y=Math.max(0,(innerHeight-s.offsetHeight*z)/2);s.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}
-addEventListener('hashchange',function(){setTimeout(fit,20);vctl()});addEventListener('load',vctl);
+function fit(){if(!document.documentElement.classList.contains('tv'))return;[].forEach.call(document.querySelectorAll('main section.fit'),function(x){if(!x.classList.contains('show'))x.classList.remove('fit')});var s=document.querySelector('main section.show');if(!s)return;var z=Math.min(innerWidth/1600,innerHeight/s.offsetHeight);var x=(innerWidth-1600*z)/2,y=Math.max(0,(innerHeight-s.offsetHeight*z)/2);s.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';s.classList.add('fit')}
+addEventListener('hashchange',function(){fit();requestAnimationFrame(fit);vctl()});if(document.readyState!=='loading')fit();addEventListener('load',vctl);
 function vctl(){var v=document.getElementById('fullv');if(!v)return;if(location.hash==='#video'){if(q.has('tv')&&!q.has('nop')){v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){})}}else{v.pause()}}addEventListener('resize',fit);addEventListener('load',fit);setTimeout(fit,50);
 addEventListener('keydown',function(e){var k=e.key,d=(k==='ArrowRight'||k==='PageDown')?1:(k==='ArrowLeft'||k==='PageUp')?-1:0;if(!d||e.target.closest('input,textarea'))return;var a=ids(),i=a.indexOf(location.hash.slice(1));if(i<0)i=0;i=Math.max(0,Math.min(a.length-1,i+d));location.hash=a[i];e.preventDefault()});
 })();

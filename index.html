@@ -2977,7 +2977,7 @@ W.tv=(body,P)=>{
     if(s.kind==='media'){
       const m=mediaById(s.id);if(!m){stage.innerHTML='<div class="idle"><div class="s">자료를 찾을 수 없어요</div></div>';nm.textContent='';ctl.innerHTML='';return}
       nm.textContent=m.title;
-      if(m.kind==='html'){const pg=clamp(s.page||1,1,TB_PAGES.length),u=mediaURL(m.files[0])+'?tv=1'+(role==='remote'?'&nop=1':'')+'#'+TB_PAGES[pg-1].id;let fr=$('iframe.tbf',stage);if(fr&&fr.dataset.id===m.id&&fr.dataset.r===role){fr.src=u}else{stage.innerHTML=`<iframe class="tbf" data-id="${esc(m.id)}" data-r="${role}" src="${u}" allow="autoplay; fullscreen" style="width:100%;height:100%;border:0;background:#fff"></iframe>`}}
+      if(m.kind==='html'){const pg=clamp(s.page||1,1,TB_PAGES.length),u=mediaURL(m.files[0])+'?tv=1'+(role==='remote'?'&nop=1':'')+'#'+TB_PAGES[pg-1].id;let fr=$('iframe.tbf',stage);if(fr&&fr.dataset.id===m.id&&fr.dataset.r===role){if(fr.dataset.u!==u){fr.dataset.u=u;fr.src=u}}else{stage.innerHTML=`<iframe class="tbf" data-id="${esc(m.id)}" data-r="${role}" data-u="${u}" src="${u}" allow="autoplay; fullscreen" style="width:100%;height:100%;border:0;background:#fff"></iframe>`}}
       else if(m.kind==='pdf'){stage.innerHTML='<div class="idle"><div class="s">불러오는 중…</div></div>';drawPdf(m.files[0],s.page||1)}
       else if(m.kind==='deck'||m.kind==='image'){const f=m.files[clamp((s.page||1)-1,0,m.files.length-1)];stage.innerHTML=`<img alt="" src="${mediaURL(f)}">`}
       else if(m.files.some(f=>!urls[f])){stage.innerHTML=`<div class="tvmsg"><b>자료를 불러오는 중이에요…</b><span>${esc(m.title)}</span><small>계속 안 나오면 이 컴퓨터에서 자료를 다시 넣거나, 오프라인 버전은 압축을 푼 폴더에서 index.html을 열어 주세요.</small></div>`;m.files.filter(f=>!urls[f]).forEach(f=>{try{if(RC)RC.postMessage({t:'need',f})}catch(e){}})}
