@@ -612,7 +612,7 @@ p.querySelector('.next').onclick=()=>{setPlay(false);go(o.n<S.length?o.n+1:1)};
 ol.onclick=e=>{const b=e.target.closest('button');if(b){setPlay(false);go(+b.dataset.i)}};
 o.start=()=>{o.active=true;setPlay(true);go(1)};o.stop=()=>{o.active=false;clearTimeout(o.t)};o.sec=p.closest('section').id;
 go(1);players.push(o)});
-const itemsP=['면봉','토코놀','고무판','고무망치','앞판 가죽','뒷판 가죽','알파벳 아크릴판','나무막대','바늘','실(왁스실)'],itemsC=['면봉','토코놀','고무판','고무망치','앞판 가죽','뒷판 가죽','알파벳 아크릴판','나무막대','치즐','바늘 2개','실(왁스실)'];
+const itemsP=['면봉','토코놀','고무판','고무망치','앞판 가죽','뒷판 가죽','알파벳 아크릴판','나무막대','원형펀치','바늘','실(왁스실)'],itemsC=['면봉','토코놀','고무판','고무망치','앞판 가죽','뒷판 가죽','알파벳 아크릴판','나무막대','치즐','바늘 2개','실(왁스실)'];
 const ckh=(a,c)=>a.map((t,i)=>`<li class="${c}"><label><input type="checkbox"> ${t}</label></li>`).join('');document.getElementById('ck').innerHTML=ckh(itemsP,'v-punch')+ckh(itemsC,'v-chisel');
 document.querySelectorAll('.vsw button').forEach(function(b){b.onclick=function(){document.documentElement.classList.toggle('vc',b.dataset.v==='c');}});
 const secs=[...document.querySelectorAll('main section')],links=[...document.querySelectorAll('#nav a')];
