@@ -3700,7 +3700,7 @@ function lessonPreset(){return [
   {title:'기초 이론 1 — 가죽공예와 도구',body:'타공 도구별 바느질 모양과 기본 도구를 알아봐요.',media:'bi-tb',page:3,min:5},
   {title:'기초 이론 2 — 바느질과 알파벳 각인',body:'바느질의 종류와 알파벳 각인. 우리는 홈질로 꿰매요.',media:'bi-tb',page:4,min:5},
   {title:'제작 과정 한눈에 보기 (원형펀치 버전)',body:'오늘 만들 과정을 영상으로 먼저 봐요.',media:'bi-punch',min:5},
-  {title:'제작 순서 안내',body:'철판 붙이기 → 뒷판 안 덮기 → 각인 → 앞판 본드칠 → 합치기 → 구멍 → 바느질 → 마무리 → 토코놀',media:'bi-tb',page:6,min:3},
+  {title:'제작 순서 안내 — 한눈에 정리해 봐요',body:'철판 붙이기 → 뒷판 안 덮기 → 각인 → 앞판 본드칠 → 합치기 → 구멍 → 바느질 → 마무리 → 토코놀',media:'bi-tb',page:6,min:3},
   {title:'3. 앞판에 알파벳 각인',body:'나무막대 위를 망치로 내리쳐요. 너무 세게 내리치지 말고, 사전에 연습을 통해 깊이감을 익혀요.',media:'bi-tb',page:11,min:10},
   {title:'6. 바느질 구멍 내기 — 원형펀치',body:'가장자리 3mm 안쪽 선을 치즐로 찍고, 찍힌 자리마다 고무판 위에서 원형펀치로.',media:'bi-tb',page:12,min:15},
   {title:'7-1. 바늘에 실 끼우기',body:'실 끝을 바늘로 찔러 꿰어 고정해요. 실은 약 1m.',media:'bi-tb',page:7,min:5},
@@ -3720,9 +3720,9 @@ async function loadBuiltins(){
   }
   const bix=id=>{const i=BUILTIN.findIndex(b=>b.id===id);return i<0?999:i};
   st.media.sort((a,b)=>(b.builtin?1:0)-(a.builtin?1:0)||(a.builtin&&b.builtin?bix(a.id)-bix(b.id):0));
-  if(!TVMODE&&st.lessonPreset!=='magsafe11'){
-    if(!['kids1','magsafe1','magsafe2','magsafe3','magsafe4','magsafe5','magsafe6','magsafe7','magsafe8','magsafe9','magsafe10'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
-    st.media=st.media.filter(x=>!['bi-textbook','bi-m5','bi-m4','bi-m2b'].includes(x.id));st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe11';if(!st.classMin)st.classMin=125;persist();
+  if(!TVMODE&&st.lessonPreset!=='magsafe12'){
+    if(!['kids1','magsafe1','magsafe2','magsafe3','magsafe4','magsafe5','magsafe6','magsafe7','magsafe8','magsafe9','magsafe10','magsafe11'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
+    st.media=st.media.filter(x=>!['bi-textbook','bi-m5','bi-m4','bi-m2b'].includes(x.id));st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe12';if(!st.classMin)st.classMin=125;persist();
   }
 }
 
