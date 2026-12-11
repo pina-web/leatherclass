@@ -93,11 +93,12 @@ html.tv .biglead{font-size:64px;margin:0 0 20px}html.tv .introdone img{width:aut
 .mats figure.leather .two{display:flex;gap:6px;justify-content:center;padding:14px;height:220px}.mats figure.leather .two img{height:100%;width:auto;padding:0;object-fit:contain}
 html.tv .mats figure.leather .two{height:230px}
 .mats figcaption small{display:block;font-weight:500;color:var(--mut);font-size:.85em;margin-top:2px}
-#basic .blk+.blk,#sew .g2>div+div{border-top:0}
-#basic .blk+.blk{border-top:1.5px dashed #cfc8bd;padding-top:26px;margin-top:26px}
-#check .mats{padding-bottom:24px;border-bottom:1.5px dashed #cfc8bd;margin-bottom:24px}
-html.tv #basic .blk+.blk{padding-top:30px;margin-top:30px}
-#basic .blk:first-of-type{margin-top:10px}
+#sew .g2{gap:0}
+#sew .g2>div:first-child{padding-right:30px}
+#sew .g2>div+div{border-left:1.5px dashed #cfc8bd;padding-left:30px}
+#sew .g2 .blk{border-top:1.5px dashed #cfc8bd;padding-top:24px;margin-top:24px!important}
+#sew .g2 h3[style*="margin-top:18px"]{border-top:1.5px dashed #cfc8bd;padding-top:22px;margin-top:24px!important}
+@media(max-width:700px){#sew .g2>div+div{border-left:0;padding-left:0;border-top:1.5px dashed #cfc8bd;padding-top:22px;margin-top:22px}#sew .g2>div:first-child{padding-right:0}}
 .parts .p1{grid-column:span 2}
 .sides{display:flex;gap:22px;margin-top:12px;justify-content:center}
 .sides figure{margin:0;text-align:center;flex:0 1 200px}
