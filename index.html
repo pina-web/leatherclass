@@ -3680,7 +3680,7 @@ function notify(){
 function flash(type){for(const p of panels.values())if(p.type===type){p.el.classList.remove('flash');void p.el.offsetWidth;p.el.classList.add('flash')}const d=$(`#dock .dk[data-t="${type}"]`);if(d){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')}}
 
 /* leather class 기본 교육자료 영상 (파일 안에 내장) */
-const TB_PAGES=[{id:'intro',t:'수업 안내'},{id:'basic',t:'가죽과 도구'},{id:'sew',t:'바느질과 각인'},{id:'video',t:'전체 과정 영상'},{id:'process',t:'제작 순서'},{id:'thread',t:'① 바늘에 실 끼우기'},{id:'stitch',t:'② 홈질'},{id:'finish',t:'③ 실 마무리'},{id:'edge',t:'④ 토코놀'},{id:'stamp',t:'⑤ 알파벳 각인'},{id:'punch',t:'⑥ 원형펀치'},{id:'check',t:'준비물'},{id:'done',t:'완성'}];
+const TB_PAGES=[{id:'wait',t:'대기 화면'},{id:'intro',t:'수업 안내'},{id:'basic',t:'가죽과 도구'},{id:'sew',t:'바느질과 각인'},{id:'video',t:'전체 과정 영상'},{id:'process',t:'제작 순서'},{id:'thread',t:'① 바늘에 실 끼우기'},{id:'stitch',t:'② 홈질'},{id:'finish',t:'③ 실 마무리'},{id:'edge',t:'④ 토코놀'},{id:'stamp',t:'⑤ 알파벳 각인'},{id:'punch',t:'⑥ 원형펀치'},{id:'check',t:'준비물'},{id:'done',t:'완성'}];
 const BUILTIN=[
   {id:'bi-tb',kind:'html',title:'맥세이프 카드지갑 강의 교재',file:'bi-tb.html',src:'docs/textbook.html'},
   {id:'bi-m1',title:'① 바늘에 실 끼우기 (모션그래픽)',file:'bi-m1.mp4',src:'videos/tech-m1.mp4'},
@@ -3694,19 +3694,20 @@ const BUILTIN=[
 
 /* 맥세이프 카드지갑 강의 교재 순서 (교재 PDF 쪽수 + 모션그래픽 + 원형펀치 버전 제작과정 영상) */
 function lessonPreset(){return [
-  {title:'수업 안내 — 오늘 만들 것',body:'맥세이프 카드지갑을 만들어요.',media:'bi-tb',page:1,min:5},
-  {title:'준비물 확인',body:'자리마다 준비물이 다 있는지 확인해요.',media:'bi-tb',page:12,min:5},
-  {title:'기초 이론 1 — 가죽공예와 도구',body:'타공 도구별 바느질 모양과 기본 도구를 알아봐요.',media:'bi-tb',page:2,min:5},
-  {title:'기초 이론 2 — 바느질과 알파벳 각인',body:'바느질의 종류와 알파벳 각인. 우리는 홈질로 꿰매요.',media:'bi-tb',page:3,min:5},
+  {title:'잠시 후 강의가 시작됩니다',body:'자리에 앉아 주세요.',media:'bi-tb',page:1,min:0},
+  {title:'수업 안내 — 오늘 만들 것',body:'맥세이프 카드지갑을 만들어요.',media:'bi-tb',page:2,min:5},
+  {title:'준비물 확인',body:'자리마다 준비물이 다 있는지 확인해요.',media:'bi-tb',page:13,min:5},
+  {title:'기초 이론 1 — 가죽공예와 도구',body:'타공 도구별 바느질 모양과 기본 도구를 알아봐요.',media:'bi-tb',page:3,min:5},
+  {title:'기초 이론 2 — 바느질과 알파벳 각인',body:'바느질의 종류와 알파벳 각인. 우리는 홈질로 꿰매요.',media:'bi-tb',page:4,min:5},
   {title:'제작 과정 한눈에 보기 (원형펀치 버전)',body:'오늘 만들 과정을 영상으로 먼저 봐요.',media:'bi-punch',min:5},
-  {title:'제작 순서 안내',body:'철판 붙이기 → 뒷판 안 덮기 → 각인 → 앞판 본드칠 → 합치기 → 구멍 → 바느질 → 마무리 → 토코놀',media:'bi-tb',page:5,min:3},
-  {title:'3. 앞판에 알파벳 각인',body:'나무막대 위를 망치로 내리쳐요. 너무 세게 내리치지 말고, 사전에 연습을 통해 깊이감을 익혀요.',media:'bi-tb',page:10,min:10},
-  {title:'6. 바느질 구멍 내기 — 원형펀치',body:'가장자리 3mm 안쪽 선을 치즐로 찍고, 찍힌 자리마다 고무판 위에서 원형펀치로.',media:'bi-tb',page:11,min:15},
-  {title:'7-1. 바늘에 실 끼우기',body:'실 끝을 바늘로 찔러 꿰어 고정해요. 실은 약 1m.',media:'bi-tb',page:6,min:5},
-  {title:'7-2. 홈질로 꿰매기',body:'구멍을 하나씩, 위로 아래로 번갈아 꿰매요.',media:'bi-tb',page:7,min:5},
-  {title:'7-4. 실 마무리 — 되돌아박기',body:'같은 구멍으로 2~3칸 되돌아 박고, 바짝 잘라 본드를 콕.',media:'bi-tb',page:8,min:5},
-  {title:'8. 옆면 토코놀 정리',body:'토코놀을 바른 뒤 면봉의 나무 대 부분으로 문질러 주면 광이 납니다. 토코놀을 바를 때는 조금씩만 발라요(너무 많이 바르면 앞면에 얼룩이 질 수 있어요.)',media:'bi-tb',page:9,min:10},
-  {title:'완성 · 정리',body:'완성한 카드지갑을 휴대폰에 붙여 봐요.',media:'bi-tb',page:13,min:2}
+  {title:'제작 순서 안내',body:'철판 붙이기 → 뒷판 안 덮기 → 각인 → 앞판 본드칠 → 합치기 → 구멍 → 바느질 → 마무리 → 토코놀',media:'bi-tb',page:6,min:3},
+  {title:'3. 앞판에 알파벳 각인',body:'나무막대 위를 망치로 내리쳐요. 너무 세게 내리치지 말고, 사전에 연습을 통해 깊이감을 익혀요.',media:'bi-tb',page:11,min:10},
+  {title:'6. 바느질 구멍 내기 — 원형펀치',body:'가장자리 3mm 안쪽 선을 치즐로 찍고, 찍힌 자리마다 고무판 위에서 원형펀치로.',media:'bi-tb',page:12,min:15},
+  {title:'7-1. 바늘에 실 끼우기',body:'실 끝을 바늘로 찔러 꿰어 고정해요. 실은 약 1m.',media:'bi-tb',page:7,min:5},
+  {title:'7-2. 홈질로 꿰매기',body:'구멍을 하나씩, 위로 아래로 번갈아 꿰매요.',media:'bi-tb',page:8,min:5},
+  {title:'7-4. 실 마무리 — 되돌아박기',body:'같은 구멍으로 2~3칸 되돌아 박고, 바짝 잘라 본드를 콕.',media:'bi-tb',page:9,min:5},
+  {title:'8. 옆면 토코놀 정리',body:'토코놀을 바른 뒤 면봉의 나무 대 부분으로 문질러 주면 광이 납니다. 토코놀을 바를 때는 조금씩만 발라요(너무 많이 바르면 앞면에 얼룩이 질 수 있어요.)',media:'bi-tb',page:10,min:10},
+  {title:'완성 · 정리',body:'완성한 카드지갑을 휴대폰에 붙여 봐요.',media:'bi-tb',page:14,min:2}
 ]}
 async function loadBuiltins(){
   const off=new Set(st.builtinOff||[]);
@@ -3719,9 +3720,9 @@ async function loadBuiltins(){
   }
   const bix=id=>{const i=BUILTIN.findIndex(b=>b.id===id);return i<0?999:i};
   st.media.sort((a,b)=>(b.builtin?1:0)-(a.builtin?1:0)||(a.builtin&&b.builtin?bix(a.id)-bix(b.id):0));
-  if(!TVMODE&&st.lessonPreset!=='magsafe10'){
-    if(!['kids1','magsafe1','magsafe2','magsafe3','magsafe4','magsafe5','magsafe6','magsafe7','magsafe8','magsafe9'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
-    st.media=st.media.filter(x=>!['bi-textbook','bi-m5','bi-m4','bi-m2b'].includes(x.id));st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe10';if(!st.classMin)st.classMin=125;persist();
+  if(!TVMODE&&st.lessonPreset!=='magsafe11'){
+    if(!['kids1','magsafe1','magsafe2','magsafe3','magsafe4','magsafe5','magsafe6','magsafe7','magsafe8','magsafe9','magsafe10'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
+    st.media=st.media.filter(x=>!['bi-textbook','bi-m5','bi-m4','bi-m2b'].includes(x.id));st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe11';if(!st.classMin)st.classMin=125;persist();
   }
 }
 
