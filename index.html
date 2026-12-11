@@ -3696,13 +3696,13 @@ const BUILTIN=[
 
 /* 맥세이프 카드지갑 강의 교재 순서 (교재 PDF 쪽수 + 모션그래픽 + 원형펀치 버전 제작과정 영상) */
 function lessonPreset(){return [
-  {title:'수업 안내 — 오늘 만들 것',body:'가죽 세 장과 맥세이프 철판으로 카드 한두 장이 들어가는 지갑을 만들어요. 재단은 미리 해 두었어요.',media:'bi-tb',page:1,min:5},
+  {title:'수업 안내 — 오늘 만들 것',body:'카드 한두 장이 들어가는 맥세이프 카드지갑을 만들어요. 재단과 뒷판 붙이기는 미리 해 두었어요.',media:'bi-tb',page:1,min:5},
   {title:'준비물 확인',body:'자리마다 준비물이 다 있는지 확인해요.',media:'bi-tb',page:13,min:5},
   {title:'기초 이론 1 — 가죽공예와 도구',body:'타공 도구별 바느질 모양과 기본 도구를 알아봐요.',media:'bi-tb',page:2,min:5},
   {title:'기초 이론 2 — 바느질과 각인',body:'새들 스티치와 박음질, 알파벳 각인의 기본.',media:'bi-tb',page:3,min:5},
   {title:'제작 과정 한눈에 보기 (원형펀치 버전)',body:'오늘 만들 과정을 영상으로 먼저 봐요.',media:'bi-punch',min:5},
   {title:'제작 순서 안내',body:'철판 붙이기 → 뒷판 안 덮기 → 각인 → 앞판 본드칠 → 합치기 → 구멍 → 바느질 → 마무리 → 토코놀',media:'bi-tb',page:5,min:3},
-  {title:'1~2. 맥세이프 철판 붙이기 · 뒷판 안 덮기',body:'본드를 얇게 고루, 꾸덕해지면 철판을 가운데에. 뒷판 안을 덮고 가운데부터 바깥으로 꾹꾹.',media:'bi-tb',page:5,min:10},
+  {title:'1~2. 철판 붙이기 · 뒷판 안 덮기 (미리 해 둠)',body:'앞뒤로 붙여진 뒷판 가죽을 나눠 줘요. 앞면과 뒷면이 달라요. 스티커로 확인해요!',media:'bi-tb',page:1,min:3},
   {title:'3. 앞판에 알파벳 각인',body:'나무막대 위를 망치로 내리쳐요. 너무 세게 내리치지 말고, 사전에 연습을 통해 깊이감을 익혀요.',media:'bi-tb',page:11,min:10},
   {title:'4~5. 앞판 본드칠 · 앞판과 뒷판 합치기',body:'양옆과 아래 세 면 가장자리에만 5mm. 가운데와 위쪽 입구는 칠하지 않아요.',media:'bi-tb',page:5,min:10},
   {title:'6. 바느질 구멍 내기 — 원형펀치',body:'가장자리 3mm 안쪽 선을 치즐로 찍고, 찍힌 자리마다 고무판 위에서 원형펀치로.',media:'bi-m6',min:15},
@@ -3724,9 +3724,9 @@ async function loadBuiltins(){
   }
   const bix=id=>{const i=BUILTIN.findIndex(b=>b.id===id);return i<0?999:i};
   st.media.sort((a,b)=>(b.builtin?1:0)-(a.builtin?1:0)||(a.builtin&&b.builtin?bix(a.id)-bix(b.id):0));
-  if(!TVMODE&&st.lessonPreset!=='magsafe4'){
-    if(!['kids1','magsafe1','magsafe2','magsafe3'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
-    st.media=st.media.filter(x=>x.id!=='bi-textbook'&&x.id!=='bi-m5');st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe4';if(!st.classMin)st.classMin=125;persist();
+  if(!TVMODE&&st.lessonPreset!=='magsafe5'){
+    if(!['kids1','magsafe1','magsafe2','magsafe3','magsafe4'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
+    st.media=st.media.filter(x=>x.id!=='bi-textbook'&&x.id!=='bi-m5');st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe5';if(!st.classMin)st.classMin=125;persist();
   }
 }
 
