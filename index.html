@@ -3696,7 +3696,7 @@ const BUILTIN=[
 
 /* 맥세이프 카드지갑 강의 교재 순서 (교재 PDF 쪽수 + 모션그래픽 + 원형펀치 버전 제작과정 영상) */
 function lessonPreset(){return [
-  {title:'수업 안내 — 오늘 만들 것',body:'카드 한두 장이 들어가는 맥세이프 카드지갑을 만들어요. 재단과 뒷판 붙이기는 미리 해 두었어요.',media:'bi-tb',page:1,min:5},
+  {title:'수업 안내 — 오늘 만들 것',body:'맥세이프 카드지갑을 만들어요.',media:'bi-tb',page:1,min:5},
   {title:'준비물 확인',body:'자리마다 준비물이 다 있는지 확인해요.',media:'bi-tb',page:13,min:5},
   {title:'기초 이론 1 — 가죽공예와 도구',body:'타공 도구별 바느질 모양과 기본 도구를 알아봐요.',media:'bi-tb',page:2,min:5},
   {title:'기초 이론 2 — 바느질과 각인',body:'새들 스티치와 박음질, 알파벳 각인의 기본.',media:'bi-tb',page:3,min:5},
@@ -3724,9 +3724,9 @@ async function loadBuiltins(){
   }
   const bix=id=>{const i=BUILTIN.findIndex(b=>b.id===id);return i<0?999:i};
   st.media.sort((a,b)=>(b.builtin?1:0)-(a.builtin?1:0)||(a.builtin&&b.builtin?bix(a.id)-bix(b.id):0));
-  if(!TVMODE&&st.lessonPreset!=='magsafe5'){
-    if(!['kids1','magsafe1','magsafe2','magsafe3','magsafe4'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
-    st.media=st.media.filter(x=>x.id!=='bi-textbook'&&x.id!=='bi-m5');st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe5';if(!st.classMin)st.classMin=125;persist();
+  if(!TVMODE&&st.lessonPreset!=='magsafe6'){
+    if(!['kids1','magsafe1','magsafe2','magsafe3','magsafe4','magsafe5'].includes(st.lessonPreset)){try{LS.set('lc.stepsBackup',{steps:st.steps,cur:st.cur,at:Date.now()})}catch(e){}}
+    st.media=st.media.filter(x=>x.id!=='bi-textbook'&&x.id!=='bi-m5');st.steps=lessonPreset();st.cur=0;st.lessonPreset='magsafe6';if(!st.classMin)st.classMin=125;persist();
   }
 }
 
