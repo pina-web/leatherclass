@@ -118,6 +118,9 @@ html.tv .sides figure{flex-basis:280px}
 .blk{margin:36px 0 0}
 .stx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .stx figure{margin:0;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stx figure.ours{position:relative;border:3px solid var(--or);box-shadow:0 0 0 5px rgba(226,112,31,.15)}
+.ourtag{position:absolute;top:-14px;right:12px;background:var(--or);color:#fff;font-weight:700;font-size:.85em;padding:3px 12px;border-radius:99px}
+
 .stx figcaption{font-weight:700;margin-top:6px}.stx figcaption small{display:block;font-weight:400;color:var(--mut)}
 ul.dot{padding-left:1.2em;margin:0}
 </style>
@@ -136,7 +139,7 @@ ul.dot{padding-left:1.2em;margin:0}
 <div class="blk"><h3>타공 도구별 바느질 모양</h3>
 <div class="stx">
 <figure><svg viewBox="0 0 260 70" role="img" aria-label="사선그리프로 뚫은 구멍의 비스듬한 바느질"><rect width="260" height="70" rx="8" fill="#e9c99f"/><g stroke="#5a3a1c" stroke-width="3" stroke-linecap="round"><path d="M20 42l12-14M40 42l12-14M60 42l12-14M80 42l12-14M100 42l12-14M120 42l12-14M140 42l12-14M160 42l12-14M180 42l12-14M200 42l12-14M220 42l12-14"/></g></svg><figcaption>사선그리프<small>비스듬한 칼날 구멍. 바느질이 사선으로 또렷하게 나와요.</small></figcaption></figure>
-<figure><svg viewBox="0 0 260 70" role="img" aria-label="오울그리프로 뚫은 둥근 구멍의 일자 바느질"><rect width="260" height="70" rx="8" fill="#6b3b22"/><g stroke="#f3ead8" stroke-width="3" stroke-linecap="round"><path d="M22 35h12M42 35h12M62 35h12M82 35h12M102 35h12M122 35h12M142 35h12M162 35h12M182 35h12M202 35h12M222 35h12"/></g></svg><figcaption>오울그리프<small>동그란 구멍. 바느질이 반듯한 일자로 나와요.</small></figcaption></figure>
+<figure class="ours"><span class="ourtag">✓ 오늘 수업</span><svg viewBox="0 0 260 70" role="img" aria-label="오울그리프로 뚫은 둥근 구멍의 일자 바느질"><rect width="260" height="70" rx="8" fill="#6b3b22"/><g stroke="#f3ead8" stroke-width="3" stroke-linecap="round"><path d="M22 35h12M42 35h12M62 35h12M82 35h12M102 35h12M122 35h12M142 35h12M162 35h12M182 35h12M202 35h12M222 35h12"/></g></svg><figcaption>오울그리프 (원형펀치)<small>동그란 구멍. 바느질이 반듯한 일자로 나와요.</small></figcaption></figure>
 <figure><svg viewBox="0 0 260 70" role="img" aria-label="다이아몬드 치즐로 뚫은 구멍의 사선 바느질"><rect width="260" height="70" rx="8" fill="#6b3b22"/><g stroke="#f3ead8" stroke-width="3.4" stroke-linecap="round"><path d="M20 39l14-8M40 39l14-8M60 39l14-8M80 39l14-8M100 39l14-8M120 39l14-8M140 39l14-8M160 39l14-8M180 39l14-8M200 39l14-8M220 39l14-8"/></g></svg><figcaption>다이아몬드치즐 (목타)<small>마름모 구멍. 실이 꼬인 듯한 사선 땀이 나와요.</small></figcaption></figure>
 </div></div>
 
